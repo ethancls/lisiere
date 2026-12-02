@@ -18,7 +18,7 @@ L’accès local est `http://localhost:5173`. Le domaine public prévu est `http
 La base `marine`, schéma `bdd_clap`, contient les boîtes, communes, départements et données de livres. Aucun de ces éléments n'est recréé par l'application.
 
 - Lecture via Drizzle de `boites`, `communes` et `departement` ; géométrie Lambert-93 (EPSG:2154) convertie en WGS84 (EPSG:4326).
-- Ajout dans `boites` : adresse (120 caractères), commune existante, point GPS, référence facultative (50 caractères, unique si renseignée). L'identifiant est généré par PostgreSQL. La géométrie est convertie vers EPSG:2154 lors de l'insertion.
+- Ajout dans `boites` : adresse (120 caractères), commune existante, point GPS. L'identifiant est généré par PostgreSQL et le nom « Boîte #<id> — <commune> » suit la séquence ; la colonne `ref_source` reste en base, nullable, sans être alimentée. La géométrie est convertie vers EPSG:2154 lors de l'insertion.
 - Le formulaire ne propose ni nom ni description libres : ces colonnes n'existent pas dans `boites`.
 - Les communes sont sélectionnées parmi celles déjà présentes ; les tables de livres, de mouvements et les communes ne sont pas modifiées par l'ajout.
 - La liste de la carte suit la zone visible et la recherche ; le tableau charge les résultats par pages de 25, 50 ou 100 lignes.
@@ -53,7 +53,7 @@ Pendant la transition, les formulaires et Better Auth acceptent les deux origine
 
 - `npm run check` : Svelte et TypeScript.
 - `npm run build` : production Node.js.
-- `npm run test:auth` : avec le serveur de développement démarré, teste PostgreSQL, inscription/connexion, réinitialisation, révocation, ajout de boîte, limites des champs, référence unique, coordonnées et rechargement. Crée puis supprime uniquement ses comptes/boîtes temporaires.
+- `npm run test:auth` : avec le serveur de développement démarré, teste PostgreSQL, inscription/connexion, réinitialisation, révocation, ajout de boîte avec nom automatique, limites des champs, coordonnées et rechargement. Crée puis supprime uniquement ses comptes/boîtes temporaires.
 - `npm run db:migrate` : migration SQL additive d'authentification (`postgres/001_auth.sql`), dans une transaction. Aucun `push` automatique du schéma métier.
 
 Les déclarations Drizzle sont dans `src/lib/server/postgres/schema.ts`. Toute évolution du schéma existant doit passer par une migration SQL relue.
@@ -81,7 +81,9 @@ Run npm run test:settings to exercise profile validation, password changes, sess
 
 ### Ajout et localisation
 
-Le formulaire centré utilise Skeleton Dialog et une carte de positionnement. Cliquer sur la carte ou déplacer son repère remplit les coordonnées. Le bouton Me localiser demande la position au navigateur ; une saisie manuelle reste disponible. La commune est choisie dans une liste personnalisée recherchable. Adresse, commune, GPS et référence optionnelle correspondent aux colonnes existantes ; aucune migration n'est nécessaire. La réponse inclut la boîte insérée pour la sélectionner immédiatement.
+Le formulaire centré utilise Skeleton Dialog et une carte de positionnement. Cliquer sur la carte ou déplacer son repère remplit les coordonnées. Le bouton Me localiser demande la position au navigateur ; une saisie manuelle reste disponible. La commune est choisie dans une liste personnalisée recherchable. Adresse, commune et GPS correspondent aux colonnes existantes ; aucune migration n'est nécessaire. La réponse inclut la boîte insérée pour la sélectionner immédiatement, avec son nom automatique « Boîte #<id> — <commune> ».
+
+La recherche d'adresse interroge `/api/geocode`, qui relaie l'API Adresse de l'État (gratuite, sans clé, session requise comme les autres endpoints). La saisie est temporisée de 300 ms et plafonnée à une requête par seconde ; les requêtes obsolètes sont annulées côté navigateur. Les suggestions sont filtrées par le code INSEE de la commune choisie quand elle l'est (`citycode`), pour les types numéro et rue. Choisir une suggestion remplit l'adresse avec le numéro et la rue (tronqués à 120 caractères), place le repère et recentre la carte. Un repère posé à la main complète une adresse vide (ou préremplie) via `/reverse/`. L'échec du géocodage n'empêche jamais l'ajout : un message propose « Réessayer la recherche » et la saisie manuelle reste disponible.
 
 La sélection sur la carte reste indépendante des chargements de zone. Un repère pêche distinct remplace le point sélectionné dans les clusters. La fiche conserve adresse, code postal, commune et département, avec recentrage et ouverture Google Maps.
 
