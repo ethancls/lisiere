@@ -6,7 +6,7 @@
  import Crosshair from 'phosphor-svelte/lib/CrosshairIcon';
  import LoadingSkeleton from './LoadingSkeleton.svelte';
  import type {Coordinates} from '#lib/types/boxes.ts';
- let {value=$bindable(null),center=[2.35,48.862],onChange}:{value?:Coordinates|null;center?:[number,number];onChange?:(value:Coordinates)=>void}=$props();
+ let {value=$bindable(null),center=[2.35,48.862],focusRequest=0,onChange}:{value?:Coordinates|null;center?:[number,number];focusRequest?:number;onChange?:(value:Coordinates)=>void}=$props();
  let container:HTMLDivElement;
  let map=$state<GL.Map>();let marker:GL.Marker|undefined;
  let ready=$state(false),error=$state(''),locating=$state(false),locationError=$state('');
@@ -49,6 +49,7 @@
   return()=>{disposed=true;applyPosition=undefined;resize?.disconnect();theme?.disconnect();marker?.remove();marker=undefined;m?.remove();};
  });
  $effect(()=>{const position=value;if(map&&!position){marker?.remove();marker=undefined;}if(map&&position)untrack(()=>{if(!marker||Math.abs(marker.getLngLat().lat-position.latitude)>1e-9||Math.abs(marker.getLngLat().lng-position.longitude)>1e-9)applyPosition?.(position);});});
+ $effect(()=>{const requested=focusRequest;if(!requested)return;const position=value;if(map&&position)untrack(()=>applyPosition?.(position,true));});
 </script>
 <div class="location-picker">
  <div class="picker-map" bind:this={container}></div>
