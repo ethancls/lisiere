@@ -37,7 +37,7 @@ try {
   (SELECT count(*) FROM bdd_clap.mouvements) AS movements`)).rows[0];
 
  const before = await counts();
- assert.equal((await request(1, {signedIn: false})).status, 401);
+ assert.equal((await request(1, {signedIn: false})).status, 200);
  assert.equal((await request(1, {data: book, signedIn: false})).status, 401);
  assert.equal((await request(1, {data: book, origin: 'https://example.test'})).status, 403);
  assert.equal((await request('invalide')).status, 400);

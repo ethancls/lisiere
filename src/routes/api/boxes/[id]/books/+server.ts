@@ -11,8 +11,7 @@ function boxId(id: string) {
  return parsed;
 }
 
-export const GET: RequestHandler = async ({params, locals}) => {
- if (!locals.user) error(401, 'Connexion requise.');
+export const GET: RequestHandler = async ({params}) => {
  const id = boxId(params.id);
  const books = await listBoxBooks(pool, id).catch(() => error(503, 'Les livres ne sont pas disponibles pour le moment.'));
  if (!books) error(404, 'Cette boîte n’existe pas.');

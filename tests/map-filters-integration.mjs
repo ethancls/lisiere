@@ -54,7 +54,10 @@ try{
   assert.equal(result.total,ids.length);
   assert.ok(result.totalAll>=ids.length);
  };
- await expectBoxes({commune},[a,b,c],false);
+ assert.deepEqual((await query({commune},200,false)).items.map(box=>box.id).sort(),['pg:'+a,'pg:'+b,'pg:'+c].sort());
+ const visitorCommunes=await fetch(new URL('/api/communes',base));assert.equal(visitorCommunes.status,200);assert.ok((await visitorCommunes.json()).some(item=>item.id===commune));
+ const visitorBooks=await fetch(new URL('/api/boxes/'+a+'/books',base));assert.equal(visitorBooks.status,200);assert.equal((await visitorBooks.json()).books.length,2);
+ assert.equal((await fetch(new URL('/api/boxes/'+a+'/books',base),{method:'POST',headers:{Origin:base.origin,'Content-Type':'application/json'},body:JSON.stringify({title:'Anonyme',author:'Camille',genre:'Roman'})})).status,401);
  for(const invalid of [{},{commune:'1.2'},{department:'2147483648'},{books:'invalid'},{title:'x'.repeat(151)},{genre:'x'.repeat(81)},{title:'x\0y'},{commune,west:4}]){
   await query(invalid,400);
  }
