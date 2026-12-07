@@ -7,4 +7,4 @@ BEGIN
    USING HINT = 'Corriger les doublons (SELECT ref_source, count(*) FROM bdd_clap.boites GROUP BY ref_source HAVING count(*) > 1) avant de créer l’index unique.';
  END IF;
 END $$;
-CREATE UNIQUE INDEX IF NOT EXISTS boites_ref_source_unique ON bdd_clap.boites (ref_source);
+CREATE UNIQUE INDEX IF NOT EXISTS boites_ref_source_key ON bdd_clap.boites (ref_source);
