@@ -54,7 +54,7 @@ try{
   assert.equal(result.total,ids.length);
   assert.ok(result.totalAll>=ids.length);
  };
- await query({commune},401,false);
+ await expectBoxes({commune},[a,b,c],false);
  for(const invalid of [{},{commune:'1.2'},{department:'2147483648'},{books:'invalid'},{title:'x'.repeat(151)},{genre:'x'.repeat(81)},{title:'x\0y'},{commune,west:4}]){
   await query(invalid,400);
  }
