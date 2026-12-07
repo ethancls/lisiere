@@ -4,7 +4,7 @@ import {boites,communes,departments} from '#lib/server/postgres/schema.ts';
 import {eq,sql} from 'drizzle-orm';
 import {fail,redirect} from '@sveltejs/kit';
 import type {Actions,PageServerLoad} from './$types';
-export const load:PageServerLoad=({locals})=>({user:{id:locals.user!.id,name:locals.user!.name,firstName:locals.user!.firstName??null,lastName:locals.user!.lastName??null}});
+export const load:PageServerLoad=({locals})=>({user:locals.user?{id:locals.user.id,name:locals.user.name,firstName:locals.user.firstName??null,lastName:locals.user.lastName??null}:null});
 export const actions:Actions={
  add:async({request,locals})=>{
   if(!locals.user)redirect(303,'/login');

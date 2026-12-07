@@ -1,7 +1,6 @@
 import {json,error} from '@sveltejs/kit';import type {RequestHandler} from './$types';
 import {queryBoxes} from '#lib/server/postgres/boxes.ts';
-export const GET:RequestHandler=async({url,locals})=>{
- if(!locals.user)error(401,'Connexion requise.');
+export const GET:RequestHandler=async({url})=>{
  const p=url.searchParams,mode=p.get('mode')??'table',search=(p.get('q')??'').trim();
  const sort=p.get('sort')??'name',direction=p.get('direction')??'asc';
  const page=Number(p.get('page')??1),pageSize=Number(p.get('pageSize')??25);
