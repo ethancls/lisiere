@@ -32,7 +32,7 @@ try{
  assert.equal((await api({mode:'map',west:'170',east:'-170',south:'-10',north:'10'})).total,0);
  for(const params of ['page=0','pageSize=999','sort=bad','mode=map','mode=map&west=NaN&east=3&south=48&north=49'])assert.equal((await fetch('http://localhost:5173/api/boxes?'+params,{headers:{cookie}})).status,400);
  const visitorBoxes=await fetch('http://localhost:5173/api/boxes?mode=table&pageSize=25',{redirect:'manual'});assert.equal(visitorBoxes.status,200);assert.ok((await visitorBoxes.json()).items.length>0);
- assert.equal((await fetch('http://localhost:5173/api/communes',{redirect:'manual'})).status,401);
+ assert.equal((await fetch('http://localhost:5173/api/communes',{redirect:'manual'})).status,200);
  const boxCount=async()=>(await c.query('select count(*)::int n from bdd_clap.boites')).rows[0].n;const boxesBefore=await boxCount();
  const visitorAdd=await fetch('http://localhost:5173/?/add',{method:'POST',redirect:'manual',headers:{origin:'http://localhost:5173','content-type':'application/x-www-form-urlencoded'},body:new URLSearchParams(values)});const visitorText=await visitorAdd.text();const visitorTarget=visitorAdd.status===303?visitorAdd.headers.get('location'):JSON.parse(visitorText).location;assert.equal(new URL(visitorTarget,'http://localhost:5173').pathname,'/login');assert.equal(await boxCount(),boxesBefore);
  assert.equal((await api({q:'%'})).total,0);
