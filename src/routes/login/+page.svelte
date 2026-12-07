@@ -1,5 +1,6 @@
 <script lang="ts">
  import { enhance } from '$app/forms';
+ import { page } from '$app/state';
  import Check from 'phosphor-svelte/lib/CheckIcon';
 import X from 'phosphor-svelte/lib/XIcon';
 import Eye from 'phosphor-svelte/lib/EyeIcon';
@@ -7,7 +8,7 @@ import EyeOff from 'phosphor-svelte/lib/EyeSlashIcon';
 import ArrowUpRight from 'phosphor-svelte/lib/ArrowUpRightIcon';
  import AuthShell from '#lib/components/AuthShell.svelte';
  let { form } = $props();
- let signup = $state(false);
+ let signup = $state(page.url.searchParams.get('mode') === 'signup');
  let pending = $state(false);
  let password = $state('');
  let confirmation = $state('');
