@@ -7,7 +7,9 @@ export async function queryBoxes(query:BoxQuery):Promise<BoxPage>{
  const clauses:SQL[]=[];
  if(query.mode==='map')clauses.push(isNotNull(boites.geom));
  if(query.search){const pattern=containsPattern(query.search);clauses.push(or(ilike(boites.refSource,pattern),ilike(boites.address,pattern),ilike(communes.name,pattern),ilike(communes.postalCode,pattern))!);}
- const {commune,department,street,books,title,genre}=query.filters;
+ const {commune,department,street,books,title,genre,nearby}=query.filters;
+ const point=nearby&&sql`public.ST_Transform(public.ST_SetSRID(public.ST_MakePoint(${nearby.longitude},${nearby.latitude}),4326),2154)`;
+ if(nearby)clauses.push(sql`public.ST_DWithin(${boites.geom},${point},${nearby.radius})`);
  if(commune!==null)clauses.push(eq(boites.communeId,commune));
  if(department!==null)clauses.push(eq(communes.departmentId,department));
  if(street){
@@ -45,9 +47,10 @@ export async function queryBoxes(query:BoxQuery):Promise<BoxPage>{
   const order=query.ascending?asc:desc;
   const name=sql<string>`coalesce(${boites.refSource}, 'Boîte #' || ${boites.id}::text || ' — ' || ${communes.name})`;
   const column=query.sort==='city'?communes.name:query.sort==='address'?boites.address:name;
-  const rows=await tx.select({id:boites.id,name,address:boites.address,city:communes.name,postalCode:communes.postalCode,department:departments.name,departmentCode:departments.code,inseeCode:communes.inseeCode,
+  const distance=point?sql<number>`round(public.ST_Distance(${boites.geom},${point}))::int`:sql<null>`null`;
+  const rows=await tx.select({id:boites.id,name,address:boites.address,city:communes.name,postalCode:communes.postalCode,department:departments.name,departmentCode:departments.code,inseeCode:communes.inseeCode,distance,
    latitude:sql<number>`public.ST_Y(public.ST_Transform(${boites.geom},4326))`,longitude:sql<number>`public.ST_X(public.ST_Transform(${boites.geom},4326))`
-  }).from(boites).innerJoin(communes,eq(boites.communeId,communes.id)).leftJoin(departments,eq(communes.departmentId,departments.id)).where(where).orderBy(order(column),asc(boites.id)).limit(pageSize).offset((page-1)*pageSize);
+  }).from(boites).innerJoin(communes,eq(boites.communeId,communes.id)).leftJoin(departments,eq(communes.departmentId,departments.id)).where(where).orderBy(...(point?[asc(distance),asc(boites.id)]:[order(column),asc(boites.id)])).limit(pageSize).offset((page-1)*pageSize);
   return {items:rows.map(b=>({...b,id:`pg:${b.id}`,address:b.address||'Adresse non renseignée',description:''})),total,totalAll:count.totalAll,page,pageSize,pages,truncated:query.mode==='map'&&total>pageSize};
  },{isolationLevel:'repeatable read',accessMode:'read only'});
 }

@@ -2,6 +2,7 @@
  import CaretDown from 'phosphor-svelte/lib/CaretDownIcon';
  import FunnelSimple from 'phosphor-svelte/lib/FunnelSimpleIcon';
  import {maxBookTitleLength,maxBookGenreLength} from '#lib/types/books.ts';
+ import NearbyFilter from '#lib/components/NearbyFilter.svelte';
  import {countBoxFilters,emptyBoxFilters,maxStreetLength,type BoxFilters,type FilterCommune} from '#lib/types/boxes.ts';
 
  let {filters,onChange}:{filters:BoxFilters;onChange:(filters:BoxFilters)=>void}=$props();
@@ -61,6 +62,7 @@
   </label>
   <button class="btn reset" type="button" disabled={!count} onclick={()=>onChange({...emptyBoxFilters})}>Réinitialiser</button>
  </div>
+ <NearbyFilter nearby={filters.nearby} onChange={nearby=>onChange({...filters,nearby})}/>
  {#if failed}<p class="filter-note" role="alert">Les communes et départements n’ont pas pu être chargés. <button type="button" onclick={()=>retry++}>Réessayer</button></p>
  {:else if !options}<p class="filter-note" role="status">Chargement des communes et départements…</p>{/if}
  {#if filters.books==='without'&&(filters.title.trim()||filters.genre.trim())}<p class="filter-note" role="status">Une boîte sans livre ne peut pas correspondre à un titre ou à un genre.</p>{/if}
