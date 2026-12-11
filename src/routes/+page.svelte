@@ -26,13 +26,13 @@
   if(filters.books!=='all')params.set('books',filters.books);
   if(filters.title.trim())params.set('title',filters.title.trim());
   if(filters.genre.trim())params.set('genre',filters.genre.trim());
-  if(filters.nearby){params.set('lat',String(filters.nearby.latitude));params.set('lon',String(filters.nearby.longitude));params.set('radius',String(filters.nearby.radius));}
   return params.toString();
  });
  const number=new Intl.NumberFormat('fr-FR');
  const active=$derived(view==='map'?mapData:tableData);
  const current=$derived(selectedBox);
- const visibleBoxes=$derived(appliedKey===filterKey&&!loadError?mapData.items:[]);
+ const queryKey=$derived(countBoxFilters(filters)?filterKey+'|'+(filters.nearby?[filters.nearby.latitude,filters.nearby.longitude,filters.nearby.radius].join(','):''):'');
+ const visibleBoxes=$derived(appliedKey===queryKey&&!loadError?mapData.items:[]);
  function changeFilters(next:BoxFilters){
   filters=next;selectedBox=null;depositNotice='';depositedBoxId=null;
   if(!countBoxFilters(next)){lastFitKey='';fitRequest=0;}
@@ -42,7 +42,7 @@
  onMount(()=>{mounted=true;});
  $effect(()=>{
   if(!mounted)return;
-  const mode=view,key=mode==='map'?filterKey:'',region=mode==='map'&&!key?bounds:undefined;
+  const mode=view,key=mode==='map'?queryKey:'',nearby=mode==='map'?filters.nearby:null,region=mode==='map'&&!key?bounds:undefined;
   const q=mode==='table'?search.trim():'',requestedPage=mode==='table'?page:1,size=mode==='table'?pageSize:25;
   const sortKey=mode==='table'?sort:'name',direction=mode==='table'&&!ascending?'desc':'asc',revision=refresh;
   void revision;
@@ -50,10 +50,12 @@
   const controller=new AbortController();loading=true;loadError='';
   const timer=setTimeout(async()=>{
    const params=new URLSearchParams({mode,q,page:String(requestedPage),pageSize:String(size),sort:sortKey,direction});
-   for(const [name,value]of new URLSearchParams(key))params.set(name,value);
+   for(const [name,value]of new URLSearchParams(mode==='map'?filterKey:''))params.set(name,value);
    if(mode==='map'&&region)for(const [key,value]of Object.entries(region))params.set(key,String(value));
    try{
-    const response=await fetch('/api/boxes?'+params,{signal:controller.signal});
+    const response=await (nearby
+     ?fetch('/api/boxes/nearby?'+params,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({latitude:nearby.latitude,longitude:nearby.longitude,radius:nearby.radius}),signal:controller.signal})
+     :fetch('/api/boxes?'+params,{signal:controller.signal}));
     if(controller.signal.aborted)return;
     if(response.status===401){location.href='/login';return;}
     if(!response.ok)throw new Error('Les lieux n’ont pas pu être chargés.');

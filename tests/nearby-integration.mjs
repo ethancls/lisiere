@@ -41,10 +41,16 @@ try{
  await client.query('INSERT INTO bdd_clap.livre_position (id_exemplaire,id_boite) VALUES ($1,$2)',[copy.id_exemplaire,Number(id.nord300.slice(3))]);
 
  const get=async(params,expected=200)=>{
-  const res=await fetch(new URL('/api/boxes?'+new URLSearchParams({mode:'map',...params}),base));
+  const {lat,lon,radius,...filters}=params;
+  const located=lat!==undefined||lon!==undefined||radius!==undefined;
+  const url=new URL(located?'/api/boxes/nearby':'/api/boxes',base);
+  url.search=new URLSearchParams({mode:'map',...filters}).toString();
+  const res=await fetch(url,located?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({latitude:lat,longitude:lon,radius})}:{});
   assert.equal(res.status,expected,JSON.stringify(params));
   if(expected===200){assert.equal(res.headers.get('cache-control'),'private, no-store');return res.json();}
  };
+ assert.equal((await fetch(new URL('/api/boxes?mode=map&lat=48.85&lon=2.35&radius=500',base))).status,400,'position refusée dans la query string');
+ assert.equal((await fetch(new URL('/api/boxes/nearby?mode=table',base),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({latitude:48.85,longitude:2.35,radius:500})})).status,400,'filtre de distance réservé à la carte');
  const near=(lat,lon,radius,extra={})=>({lat:String(lat),lon:String(lon),radius:String(radius),...extra});
  const known=new Set([...Object.values(id),'pg:'+noGeom]);
  const idsOf=result=>result.items.map(box=>box.id).filter(boxId=>known.has(boxId));
@@ -88,7 +94,7 @@ try{
   {lat:'48.85',lon:'181',radius:'500'},{lat:'NaN',lon:'2.35',radius:'500'},{lat:'Infinity',lon:'2.35',radius:'500'},
   {lat:'',lon:'2.35',radius:'500'},{lat:'48.85',lon:'abc',radius:'500'},
   {lat:'48.85',lon:'2.35',radius:'750'},{lat:'48.85',lon:'2.35',radius:'1000.5'},{lat:'48.85',lon:'2.35',radius:'-500'},{lat:'48.85',lon:'2.35',radius:''},
-  {lat:'48.85',lon:'2.35',radius:'1e3'}
+  {lat:'48.85',lon:'2.35',radius:'1e3'},{lat:'48.85',lon:'2.35',radius:500.5}
  ])await get(invalid,400);
 
  await client.query('BEGIN');
@@ -96,6 +102,25 @@ try{
  const {rows:plan}=await client.query(`EXPLAIN SELECT id_boite FROM bdd_clap.boites WHERE public.ST_DWithin(geom, public.ST_Transform(public.ST_SetSRID(public.ST_MakePoint(${notreDame.longitude},${notreDame.latitude}),4326),2154), 500)`);
  await client.query('ROLLBACK');
  assert.ok(plan.some(row=>row['QUERY PLAN'].includes('idx_boites_geom')),'index GiST idx_boites_geom utilisé');
+
+ const secret={latitude:48.852913,longitude:2.349917,radius:'500'};
+ assert.equal((await fetch(new URL('/api/boxes/nearby?mode=map',base),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(secret)})).status,200);
+ const sourceDir=new URL('../src/',import.meta.url);
+ const {readFile}=await import('node:fs/promises');
+ const files=['lib/components/NearbyFilter.svelte','routes/+page.svelte','lib/server/box-list.ts','routes/api/boxes/nearby/+server.ts','hooks.server.ts'];
+ for(const file of files){
+  const code=await readFile(new URL(file,sourceDir),'utf8');
+  assert.doesNotMatch(code,/localStorage|sessionStorage|document\.cookie|indexedDB/,file+' : stockage navigateur');
+  assert.doesNotMatch(code,/console\.(log|info|warn|debug)/,file+' : journal applicatif');
+  assert.doesNotMatch(code,/gtag|plausible|posthog|sentry|analytics/i,file+' : télémétrie');
+ }
+ assert.match(await readFile(new URL('lib/components/NearbyFilter.svelte',sourceDir),'utf8'),/getCurrentPosition/);
+ const nearbyCode=await readFile(new URL('lib/components/NearbyFilter.svelte',sourceDir),'utf8');
+ assert.doesNotMatch(nearbyCode,/fetch\(/);
+ if(process.env.DEV_LOG){
+  const log=await readFile(process.env.DEV_LOG,'utf8');
+  assert.ok(!log.includes('48.852913')&&!log.includes('2.349917'),'position absente du journal du serveur');
+ }
 
  console.log('OK : rayon 500 m / 1 km / 2 km / 5 km, distances, cumul avec commune et livres, coordonnées invalides refusées, lecture visiteur, index GiST.');
 }finally{await client.end();}
