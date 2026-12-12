@@ -89,23 +89,66 @@
   };
  });
 
- function applyCandidate(candidate: BookCandidate, edition: boolean) {
-  values.title = candidate.title;
-  selectedTitle = normalizedTitle(candidate.title);
-  suggestions = [];
-  suggestOpen = false;
-  suggestStatus = '';
-  if (candidate.author) values.author = candidate.author;
-  const info = edition
-   ? [candidate.publisher, candidate.year].filter(Boolean).join(', ')
-   : candidate.year ? `1re parution ${candidate.year}` : '';
-  if (info) values.info = info;
+ function fillEmpty(name: string, value: string | null | undefined) {
+  if (!value || values[name].trim()) return false;
+  values[name] = value;
+  return true;
  }
 
- function chooseSuggestion(candidate: BookCandidate) {
-  applyCandidate(candidate, false);
+ function editionInfo(book: BookCandidate) {
+  return [book.publisher, book.year].filter(Boolean).join(', ');
+ }
+
+ async function fetchEdition(isbn: string, signal: AbortSignal) {
+  const response = await fetch('/api/book-lookup?' + new URLSearchParams({isbn}), {
+   signal: AbortSignal.any([signal, AbortSignal.timeout(8000)])
+  });
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.message);
+  return data as {source: string; book: BookCandidate | null};
+ }
+
+ function fillFromEdition(book: BookCandidate) {
+  if (fillEmpty('title', book.title)) selectedTitle = normalizedTitle(book.title);
+  fillEmpty('author', book.author);
+  fillEmpty('info', editionInfo(book));
+ }
+
+ let suggestEditionController: AbortController | undefined;
+
+ async function chooseSuggestion(candidate: BookCandidate) {
+  suggestOpen = false;
+  suggestions = [];
   activeIndex = -1;
-  suggestStatus = `Champs pré-remplis à partir de « ${candidate.title} ». Vérifiez-les avant d’enregistrer.`;
+  values.title = candidate.title;
+  selectedTitle = normalizedTitle(candidate.title);
+  fillEmpty('author', candidate.author);
+  const firstPublication = candidate.year ? `1re parution ${candidate.year}` : null;
+  if (!candidate.isbn) {
+   fillEmpty('info', firstPublication);
+   suggestStatus = `Titre et auteur pré-remplis à partir de « ${candidate.title} ». Vérifiez-les avant d’enregistrer.`;
+   return;
+  }
+  fillEmpty('isbn', candidate.isbn);
+  suggestEditionController?.abort();
+  const controller = new AbortController();
+  suggestEditionController = controller;
+  suggestStatus = 'Recherche de l’édition…';
+  try {
+   const data = await fetchEdition(candidate.isbn, controller.signal);
+   if (controller.signal.aborted) return;
+   if (data.book) {
+    fillFromEdition(data.book);
+    suggestStatus = `Champs pré-remplis depuis ${data.source}. Les champs déjà saisis sont conservés.`;
+   } else {
+    fillEmpty('info', firstPublication);
+    suggestStatus = `Titre et auteur pré-remplis. Aucune édition trouvée pour ce titre, vérifiez les autres champs.`;
+   }
+  } catch {
+   if (controller.signal.aborted) return;
+   fillEmpty('info', firstPublication);
+   suggestStatus = 'Édition indisponible : titre et auteur pré-remplis. Vérifiez les autres champs.';
+  }
  }
 
  function onTitleKeydown(event: KeyboardEvent) {
@@ -141,19 +184,15 @@
   isbnBusy = true;
   isbnStatus = 'Recherche de l’ISBN…';
   try {
-   const response = await fetch('/api/book-lookup?' + new URLSearchParams({isbn}), {
-    signal: AbortSignal.any([controller.signal, AbortSignal.timeout(8000)])
-   });
-   const data = await response.json();
-   if (!response.ok) throw new Error(data.message);
+   const data = await fetchEdition(isbn, controller.signal);
    if (controller.signal.aborted) return;
    if (!data.book) {
     isbnStatus = 'Aucun livre trouvé pour cet ISBN. Saisissez les informations à la main.';
     return;
    }
-   applyCandidate(data.book, true);
+   fillFromEdition(data.book);
    values.isbn = isbn;
-   isbnStatus = `Champs pré-remplis depuis ${data.source}. Vérifiez-les avant d’enregistrer.`;
+   isbnStatus = `Champs pré-remplis depuis ${data.source}. Les champs déjà saisis sont conservés.`;
   } catch {
    if (!controller.signal.aborted) isbnStatus = 'Recherche indisponible. Saisissez les informations à la main.';
   } finally {
