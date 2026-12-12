@@ -109,6 +109,7 @@
   if (fillEmpty('title', book.title)) selectedTitle = normalizedTitle(book.title);
   fillEmpty('author', book.author);
   fillEmpty('publisher', book.publisher);
+  fillEmpty('genre', book.genre);
   fillEmpty('info', book.year ? `Édition ${book.year}` : null);
  }
 

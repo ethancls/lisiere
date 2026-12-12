@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {BookLookupUnavailable, createBookLookup} from '../src/lib/server/book-lookup/index.ts';
 import {openLibraryProvider} from '../src/lib/server/book-lookup/open-library.ts';
-import {normalizeIsbn} from '../src/lib/types/book-lookup.ts';
+import {genreFromSubjects, normalizeIsbn} from '../src/lib/types/book-lookup.ts';
 
 const edition = isbn => ({
  [`ISBN:${isbn}`]: {
@@ -13,6 +13,22 @@ const edition = isbn => ({
  }
 });
 const json = (body, init) => Response.json(body, init);
+
+test('Open Library subjects map to a short closed list of genres, or nothing',() => {
+ assert.equal(genreFromSubjects(['Fiction', 'Murder', 'Homicide', 'History', 'Young men']), 'Roman');
+ assert.equal(genreFromSubjects(["Children's fiction", 'Fantasy fiction', 'Fiction']), 'Jeunesse');
+ assert.equal(genreFromSubjects(['Science fiction', 'Fiction']), 'Science-fiction');
+ assert.equal(genreFromSubjects(['Detective and mystery stories', 'Fiction']), 'Policier');
+ assert.equal(genreFromSubjects(['Crime fiction', 'Fiction']), 'Policier');
+ assert.equal(genreFromSubjects(['Poetry', 'Fiction']), 'Poésie');
+ assert.equal(genreFromSubjects(['Biography', 'Non-fiction']), 'Biographie');
+ assert.equal(genreFromSubjects(['Non-fiction', 'History']), 'Histoire');
+ assert.equal(genreFromSubjects(['Théâtre', 'Plays']), 'Théâtre');
+ assert.equal(genreFromSubjects(['Philosophy', 'Conduct of life']), null);
+ assert.equal(genreFromSubjects(['Comics & graphic novels, literary', 'Fiction']), 'Roman');
+ assert.equal(genreFromSubjects(['Comics & graphic novels']), 'Bande dessinée');
+ assert.equal(genreFromSubjects([]), null);
+});
 
 test('ISBN-10 and ISBN-13 are accepted with hyphens or spaces and normalised to ISBN-13',() => {
  assert.equal(normalizeIsbn('2070360024'), '9782070360024');
@@ -35,8 +51,11 @@ test('ISBN lookup sends only the ISBN and identifies the application without cli
   return json(edition('9782070360024'));
  });
  const book = await provider.byIsbn('9782070360024');
- assert.deepEqual(book, {title: 'L’étranger', author: 'Albert Camus', publisher: 'Gallimard', year: 1972, isbn: '9782070360024'});
- assert.equal(seen.length, 1);
+ assert.deepEqual(book, {title: 'L’étranger', author: 'Albert Camus', publisher: 'Gallimard', year: 1972, isbn: '9782070360024', genre: null});
+ assert.equal(seen.length, 2);
+ assert.equal(seen[1].url.origin + seen[1].url.pathname, 'https://openlibrary.org/search.json');
+ assert.equal(seen[1].url.searchParams.get('isbn'), '9782070360024');
+ assert.equal(seen[1].url.searchParams.get('fields'), 'subject');
  assert.equal(seen[0].url.origin + seen[0].url.pathname, 'https://openlibrary.org/api/books');
  assert.deepEqual([...seen[0].url.searchParams.keys()].sort(), ['bibkeys', 'format', 'jscmd']);
  assert.equal(seen[0].url.searchParams.get('bibkeys'), 'ISBN:9782070360024');
@@ -52,7 +71,7 @@ test('unknown ISBN is an empty result, not a provider failure',async () => {
 
 test('edition year and publisher come from the requested edition, not the work',async () => {
  const provider = openLibraryProvider(async () => json({'ISBN:9782070360024': {title: 'L’étranger', publish_date: 'March 2007', publishers: [{name: 'Gallimard'}, {name: 'Other'}]}}));
- assert.deepEqual(await provider.byIsbn('9782070360024'), {title: 'L’étranger', author: null, publisher: 'Gallimard', year: 2007, isbn: '9782070360024'});
+ assert.deepEqual(await provider.byIsbn('9782070360024'), {title: 'L’étranger', author: null, publisher: 'Gallimard', year: 2007, isbn: '9782070360024', genre: null});
  const undated = openLibraryProvider(async () => json({'ISBN:9782070360024': {title: 'Sans date', publish_date: 'n.d.'}}));
  assert.equal((await undated.byIsbn('9782070360024')).year, null);
 });
@@ -70,7 +89,7 @@ test('title suggestions keep title, author and year and drop entries without a t
  });
  const suggestions = await provider.searchTitle('etranger camus');
  assert.equal(suggestions.length, 3);
- assert.deepEqual(suggestions[0], {title: 'L’étranger', author: 'Albert Camus', publisher: null, year: 1942, isbn: null});
+ assert.deepEqual(suggestions[0], {title: 'L’étranger', author: 'Albert Camus', publisher: null, year: 1942, isbn: null, genre: null});
  assert.equal(suggestions[1].year, null);
  assert.equal(suggestions[2].title.length, 150);
 });
