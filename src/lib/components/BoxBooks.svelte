@@ -18,7 +18,7 @@
  const listVisible = $derived(titleFocused && suggestOpen && suggestions.length > 0);
 
  function emptyValues() {
-  return {title: '', author: '', genre: '', isbn: '', info: ''};
+  return {title: '', author: '', publisher: '', genre: '', isbn: '', info: ''};
  }
 
  function normalizedTitle(value: string) {
@@ -95,9 +95,6 @@
   return true;
  }
 
- function editionInfo(book: BookCandidate) {
-  return [book.publisher, book.year].filter(Boolean).join(', ');
- }
 
  async function fetchEdition(isbn: string, signal: AbortSignal) {
   const response = await fetch('/api/book-lookup?' + new URLSearchParams({isbn}), {
@@ -111,7 +108,8 @@
  function fillFromEdition(book: BookCandidate) {
   if (fillEmpty('title', book.title)) selectedTitle = normalizedTitle(book.title);
   fillEmpty('author', book.author);
-  fillEmpty('info', editionInfo(book));
+  fillEmpty('publisher', book.publisher);
+  fillEmpty('info', book.year ? `Édition ${book.year}` : null);
  }
 
  let suggestEditionController: AbortController | undefined;
@@ -311,6 +309,7 @@
      <li>
       <strong>{book.title}</strong>
       {#if book.author}<span>{book.author}</span>{/if}
+      {#if book.publisher}<span>{book.publisher}</span>{/if}
       {#if book.genre}<span>{book.genre}</span>{/if}
       {#if book.isbn}<span>ISBN {book.isbn}</span>{/if}
       {#if book.info}<span>{book.info}</span>{/if}

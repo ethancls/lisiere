@@ -59,7 +59,7 @@ try {
  assert.equal(first.status, 201);
  assert.equal(second.status, 201);
  assert.notEqual(first.data.book.id, second.data.book.id);
- assert.deepEqual(first.data.book, {id: first.data.book.id, ...book});
+ assert.deepEqual(first.data.book, {id: first.data.book.id, publisher: null, ...book});
  assert.equal(second.data.book.isbn, null);
  assert.equal(second.data.book.info, null);
  assert.equal(second.data.book.genre, null);
