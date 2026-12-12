@@ -75,6 +75,16 @@ test('title suggestions keep title, author and year and drop entries without a t
  assert.equal(suggestions[2].title.length, 150);
 });
 
+test('a suggestion carries the first ISBN-13 so its edition can be fetched',async () => {
+ const provider = openLibraryProvider(async url => {
+  assert.equal(url.searchParams.get('fields'), 'title,author_name,first_publish_year,isbn');
+  return json({docs: [{title: 'Cinquante nuances plus claires', author_name: ['E. L. James'], first_publish_year: 2013, isbn: ['2298065446', '9782298065442']}]});
+ });
+ const [suggestion] = await provider.searchTitle('cinquante nuances plus claires');
+ assert.equal(suggestion.isbn, '9782298065442');
+ assert.equal(suggestion.author, 'E. L. James');
+});
+
 test('provider failures are reported as unavailable, never as an empty result',async () => {
  const cases = [
   [async () => new Response('', {status: 503}), /HTTP 503/],
