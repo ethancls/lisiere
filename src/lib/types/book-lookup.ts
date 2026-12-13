@@ -4,7 +4,30 @@ export type BookCandidate = {
  publisher: string | null;
  year: number | null;
  isbn: string | null;
+ genre: string | null;
 };
+
+const genreRules: [string, RegExp][] = [
+ ['Jeunesse', /\b(children|childrens|juvenile|young adult|jeunesse|enfants?)\b/],
+ ['Policier', /\b(detective|mystery|crime fiction|police|thriller|polar)\b/],
+ ['Science-fiction', /\b(science fiction|science-fiction|sci-fi)\b/],
+ ['Fantasy', /\bfantasy\b/],
+ ['Poésie', /\b(poetry|poesie|poemes?|poems?)\b/],
+ ['Théâtre', /\b(drama|theatre|plays?)\b/],
+ ['Biographie', /\b(biography|biographie|autobiography)\b/],
+ ['Essai', /\b(essays?|essai)\b/],
+ ['Roman', /\b(fiction|novels?|romans?)\b/],
+ ['Bande dessinée', /\b(comics|graphicnovel|bande dessinee)\b/],
+ ['Histoire', /\b(history|histoire)\b/]
+];
+
+export function genreFromSubjects(subjects: readonly string[]) {
+ const normalized = subjects.map(subject => subject.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().replace(/non-fiction/g, 'nonfiction').replace(/graphic novels?/g, 'graphicnovel'));
+ for (const [genre, pattern] of genreRules) {
+  if (normalized.some(subject => pattern.test(subject))) return genre;
+ }
+ return null;
+}
 
 export const bookLookupSource = 'Open Library (Internet Archive, CC0)';
 export const minTitleQueryLength = 3;

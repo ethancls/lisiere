@@ -1,5 +1,5 @@
 import {z} from 'zod';
-import type {BookCandidate} from '../../types/book-lookup.ts';
+import {genreFromSubjects, type BookCandidate} from '../../types/book-lookup.ts';
 import {BookLookupUnavailable, type BookLookupProvider} from './index.ts';
 
 const origin = 'https://openlibrary.org';
@@ -20,6 +20,10 @@ const searchResponse = z.object({
   first_publish_year: z.number().int().optional(),
   isbn: z.array(z.string()).optional()
  }))
+});
+
+const subjectResponse = z.object({
+ docs: z.array(z.object({subject: z.array(z.string()).optional()}))
 });
 
 function clip(value: string | undefined, max: number) {
@@ -57,18 +61,23 @@ export function openLibraryProvider(request: typeof globalThis.fetch = globalThi
 
  return {
   async byIsbn(isbn) {
-   const payload = await get('/api/books', {bibkeys: `ISBN:${isbn}`, format: 'json', jscmd: 'data'});
+   const [payload, subjects] = await Promise.all([
+    get('/api/books', {bibkeys: `ISBN:${isbn}`, format: 'json', jscmd: 'data'}),
+    get('/search.json', {isbn, fields: 'subject', limit: '1'}).catch(() => null)
+   ]);
    const parsed = editionResponse.safeParse(payload);
    if (!parsed.success) throw new BookLookupUnavailable('invalid response shape');
    const edition = parsed.data[`ISBN:${isbn}`];
    const title = clip(edition?.title, 150);
    if (!title) return null;
+   const subjectList = subjects ? subjectResponse.safeParse(subjects) : null;
    return {
     title,
     author: clip(edition?.authors?.[0]?.name, 150),
     publisher: clip(edition?.publishers?.[0]?.name, 80),
     year: plausibleYear(edition?.publish_date),
-    isbn
+    isbn,
+    genre: subjectList?.success ? genreFromSubjects(subjectList.data.docs[0]?.subject ?? []) : null
    };
   },
   async searchTitle(query) {
@@ -86,7 +95,8 @@ export function openLibraryProvider(request: typeof globalThis.fetch = globalThi
      author: clip(doc.author_name?.[0], 150),
      publisher: null,
      year: plausibleYear(doc.first_publish_year),
-     isbn: doc.isbn?.find(value => /^97[89]\d{10}$/.test(value)) ?? null
+     isbn: doc.isbn?.find(value => /^97[89]\d{10}$/.test(value)) ?? null,
+     genre: null
     }] : [];
    });
   }
