@@ -6,7 +6,7 @@ export type BookCandidate = {
  isbn: string | null;
 };
 
-export const bookLookupSource = 'Open Library (Internet Archive, CC0)';
+export const bookLookupSource = 'Open Library (Internet Archive, CC0) et Bibliothèque nationale de France (Licence Ouverte 2.0)';
 export const minTitleQueryLength = 3;
 export const maxTitleQueryLength = 120;
 export const titleSuggestionDelay = 300;
