@@ -102,7 +102,7 @@
   });
   const data = await response.json();
   if (!response.ok) throw new Error(data.message);
-  return data as {source: string; book: BookCandidate | null};
+  return data as {source: string; retrievedOn: string; book: BookCandidate | null};
  }
 
  function fillFromEdition(book: BookCandidate) {
@@ -191,7 +191,7 @@
    }
    fillFromEdition(data.book);
    values.isbn = isbn;
-   isbnStatus = `Champs pré-remplis depuis ${data.source}. Les champs déjà saisis sont conservés.`;
+   isbnStatus = `Champs pré-remplis depuis ${data.source}, consultés le ${data.retrievedOn}. Les champs déjà saisis sont conservés.`;
   } catch {
    if (!controller.signal.aborted) isbnStatus = 'Recherche indisponible. Saisissez les informations à la main.';
   } finally {

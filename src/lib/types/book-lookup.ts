@@ -7,6 +7,8 @@ export type BookCandidate = {
  genre: string | null;
 };
 
+export const bookLookupSource = 'Open Library (Internet Archive, CC0) et Bibliothèque nationale de France (Licence Ouverte 2.0)';
+
 const genreRules: [string, RegExp][] = [
  ['Jeunesse', /\b(children|childrens|juvenile|young adult|jeunesse|enfants?)\b/],
  ['Policier', /\b(detective|mystery|crime fiction|police|thriller|polar)\b/],
@@ -29,7 +31,6 @@ export function genreFromSubjects(subjects: readonly string[]) {
  return null;
 }
 
-export const bookLookupSource = 'Open Library (Internet Archive, CC0)';
 export const minTitleQueryLength = 3;
 export const maxTitleQueryLength = 120;
 export const titleSuggestionDelay = 300;
