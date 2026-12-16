@@ -141,4 +141,5 @@
  @media(max-width:700px){.map-results.has-selection{max-height:55%}.has-selection .results-heading,.has-selection .results-scroll{display:none}.has-selection .result-detail{border-top:0;overflow:auto;min-height:0;flex-shrink:1}}
  @media(min-width:701px){.has-selection .result-detail{flex-shrink:0;max-height:75vh}}
  @media(max-width:700px){.map-results.has-selection:has(:global(.box-books form)){max-height:90%}}
+ :root[data-theme=light] .home-toolbar,:root[data-theme=light] .home :global(.app-header){background:#fbdda9}
 </style>
