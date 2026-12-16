@@ -11,7 +11,7 @@
    {:else if block.type === 'heading'}
     <h3>{block.text}</h3>
    {:else if block.type === 'paragraph'}
-    <p>{#each block.parts as part}{#if typeof part === 'string'}{part}{:else if 'em' in part}<em>{part.em}</em>{:else}<sup>{part.sup}</sup>{/if}{/each}</p>
+    <p class="about-body">{#each block.parts as part}{#if typeof part === 'string'}{part}{:else if 'em' in part}<em>{part.em}</em>{:else}<sup>{part.sup}</sup>{/if}{/each}</p>
    {:else if block.type === 'quote'}
     <blockquote><p>{block.text}</p></blockquote>
    {:else if block.type === 'list'}
@@ -46,6 +46,7 @@
  h2{font-size:24px;color:var(--text);margin:0 0 24px}
  h3{font-size:14.67px;font-weight:700;color:var(--text);margin:32px 0 8px;letter-spacing:0}
  p{margin:0 0 16px}
+ .about-body{text-align:justify;hyphens:auto;-webkit-hyphens:auto}
  .about-lead{font-size:18.67px;font-weight:700;line-height:1.5;color:var(--text);margin:0 0 8px}
  sup{font-size:.7em;line-height:0}
  blockquote{margin:24px 0;padding:0 0 0 16px;border-left:3px solid var(--accent);font-style:italic}
