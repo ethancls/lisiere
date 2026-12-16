@@ -25,3 +25,17 @@ export const bookFields = [
 ] as const;
 
 export type BookInput = Omit<BoxBook, 'id'> & {author: string};
+
+export type BookCopy = {
+ id: number;
+ title: string;
+ author: string | null;
+ genre: string | null;
+ publisher: string | null;
+ boxId: number;
+ boxReference: string | null;
+ boxAddress: string | null;
+ commune: string;
+ postalCode: string;
+};
+export type BookCopyPage = {items: BookCopy[]; total: number; page: number; pageSize: number; hasMore: boolean};

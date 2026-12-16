@@ -3,7 +3,7 @@
  import AppHeader from '#lib/components/AppHeader.svelte';
  import LoadingSkeleton from '#lib/components/LoadingSkeleton.svelte';
  import {onMount} from 'svelte';
- import Map from '#lib/components/Map.svelte';import AddBox from '#lib/components/AddBox.svelte';
+ import Map from '#lib/components/Map.svelte';import AddBox from '#lib/components/AddBox.svelte';import BookShelf from '#lib/components/BookShelf.svelte';
  import PageSizeSelect from '#lib/components/PageSizeSelect.svelte';
  import MapFilters from '#lib/components/MapFilters.svelte';
  import CaretLeft from 'phosphor-svelte/lib/CaretLeftIcon';import CaretRight from 'phosphor-svelte/lib/CaretRightIcon';
@@ -14,7 +14,16 @@
  let sort=$state<'name'|'city'|'address'>('name'),ascending=$state(true),page=$state(1),pageSize=$state(25),refresh=$state(0);
  let mapData=$state<BoxPage>({items:[],total:0,totalAll:0,page:1,pages:1,pageSize:1000,truncated:false});
  let tableData=$state<BoxPage>({items:[],total:0,totalAll:0,page:1,pages:1,pageSize:25,truncated:false});
- let loading=$state(true),loadError=$state('');
+ let loading=$state(true),loadError=$state(''),booksTotal=$state<number|null>(null);
+ const viewOrder=['map','table','books'];
+ const viewMoves:Record<string,number>={ArrowRight:1,ArrowLeft:-1,Home:0,End:0};
+ function onViewKey(event:KeyboardEvent){
+  if(!(event.key in viewMoves))return;
+  event.preventDefault();
+  const index=viewOrder.indexOf(view);
+  view=event.key==='Home'?viewOrder[0]:event.key==='End'?viewOrder[viewOrder.length-1]:viewOrder[(index+viewMoves[event.key]+viewOrder.length)%viewOrder.length];
+  document.getElementById('view-tab-'+view)?.focus();
+ }
  let filters=$state<BoxFilters>({...emptyBoxFilters}),appliedKey=$state(''),fitRequest=$state(0),depositNotice=$state('');
  let lastFitKey='',depositedBoxId:string|null=null;
  const filtered=$derived(countBoxFilters(filters)>0);
@@ -42,6 +51,7 @@
  onMount(()=>{mounted=true;});
  $effect(()=>{
   if(!mounted)return;
+  if(view==='books')return;
   const mode=view,key=mode==='map'?queryKey:'',nearby=mode==='map'?filters.nearby:null,region=mode==='map'&&!key?bounds:undefined;
   const q=mode==='table'?search.trim():'',requestedPage=mode==='table'?page:1,size=mode==='table'?pageSize:25;
   const sortKey=mode==='table'?sort:'name',direction=mode==='table'&&!ascending?'desc':'asc',revision=refresh;
@@ -75,23 +85,25 @@
   return()=>{clearTimeout(timer);controller.abort();};
  });
 </script>
-<svelte:head><title>CLAP | {view==='map'?'Carte':'Tableau'}</title></svelte:head>
+<svelte:head><title>CLAP | {view==='map'?'Carte':view==='table'?'Boîtes':'Livres'}</title></svelte:head>
 <main class="home">
  <AppHeader user={data.user} showSearch={view==='table'} bind:search onSearch={()=>page=1}>{#snippet actions()}{#if data.user}<AddBox center={camera.center} onSaved={box=>{changeFilters({...emptyBoxFilters});search='';refresh++;locate(box);}}/>{:else}<a class="btn locked-add" href="/login?mode=signup" title="Créez un compte pour ajouter une boîte"><Lock size={18}/><span>Ajouter une boîte</span></a>{/if}{/snippet}</AppHeader>
- <div class="home-toolbar"><div class="home-context"><h1>Boîtes à livres</h1><span>{#if loading}<LoadingSkeleton variant="count" label="Chargement du nombre de lieux"/>{:else if loadError}Résultats indisponibles{:else if view==='map'&&filtered}{number.format(active.total)} boîte{active.total===1?'':'s'} correspondante{active.total===1?'':'s'}{#if active.truncated} · {number.format(active.items.length)} affichées{/if}{:else}{number.format(active.items.length)} lieu{active.items.length!==1?'x':''} affiché{active.items.length!==1?'s':''} sur {number.format(active.totalAll)}{/if}</span></div><div class="view-control" aria-label="Mode d’affichage"><button class:chosen={view==='map'} aria-pressed={view==='map'} onclick={()=>view='map'}>Carte</button><button class:chosen={view==='table'} aria-pressed={view==='table'} onclick={()=>view='table'}>Liste</button></div></div>
+ <div class="home-toolbar"><div class="home-context"><h1>Boîtes à livres</h1><span>{#if view==='books'}{booksTotal===null?'':number.format(booksTotal)+(booksTotal===1?' livre':' livres')+' dans les boîtes'}{:else if loading}<LoadingSkeleton variant="count" label="Chargement du nombre de lieux"/>{:else if loadError}Résultats indisponibles{:else if view==='map'&&filtered}{number.format(active.total)} boîte{active.total===1?'':'s'} correspondante{active.total===1?'':'s'}{#if active.truncated} · {number.format(active.items.length)} affichées{/if}{:else}{number.format(active.items.length)} lieu{active.items.length!==1?'x':''} affiché{active.items.length!==1?'s':''} sur {number.format(active.totalAll)}{/if}</span></div><div class="view-control" role="tablist" aria-label="Mode d’affichage">{#each [{value:'map',label:'Carte'},{value:'table',label:'Boîtes'},{value:'books',label:'Livres'}] as tab}<button type="button" role="tab" id={'view-tab-'+tab.value} aria-controls="home-panel" aria-selected={view===tab.value} tabindex={view===tab.value?0:-1} class:chosen={view===tab.value} onclick={()=>view=tab.value} onkeydown={onViewKey}>{tab.label}</button>{/each}</div></div>
  {#if view==='map'}<MapFilters {filters} onChange={changeFilters}/>{/if}
  {#if form?.success}<div class="home-success" role="status">Boîte ajoutée.</div>{/if}
  {#if !data.user}<div class="visitor-banner" role="note"><p><strong>Mode visiteur.</strong> Vous consultez la carte et les boîtes à livres. Créez un compte ou connectez-vous pour ajouter une boîte.</p><div><a class="btn" href="/login">Se connecter</a><a class="btn primary" href="/login?mode=signup">Créer un compte</a></div></div>{/if}
  {#if view==='map'&&depositNotice&&!current}<div class="home-success" role="status">{depositNotice}</div>{/if}
- <div class="home-content" class:table-view={view==='table'}>
+ <div class="home-content" id="home-panel" role="tabpanel" aria-labelledby={'view-tab-'+view} class:table-view={view==='table'}>
  {#if view==='map'}
   <Map boxes={visibleBoxes} active={loadError?null:current} onSelect={locate} {focusRequest} fitRequest={filtered?fitRequest:0} panel={resultsPanel} bind:camera onBounds={value=>bounds=value}/>
   <section class="map-results" class:has-selection={!!current} aria-label="Résultats" bind:this={resultsPanel}><div class="results-heading"><h2>{filtered?'Boîtes filtrées':'Dans cette zone'}</h2><span aria-live="polite">{#if loading}<LoadingSkeleton variant="count" label="Chargement des lieux"/>{:else if loadError}—{:else}{number.format(mapData.total)}{/if}</span></div><div class="results-scroll" aria-busy={loading}>{#if loading}<div aria-hidden="true">{#each Array(5) as _}<LoadingSkeleton variant="list" announce={false}/>{/each}</div>{:else if loadError}<div class="empty-results" role="alert">{loadError} <button onclick={()=>refresh++}>Réessayer</button></div>{:else}{#each visibleBoxes as b}<button class="result-row" class:chosen={current?.id===b.id} aria-pressed={current?.id===b.id} onclick={()=>locate(b)}><span class="result-pin"><MapPin size={19}/></span><span class="result-text"><strong>{b.name}</strong><span>{b.address} · {b.city}</span>{#if b.distance!=null}<span class="result-distance">À {formatDistance(b.distance)}</span>{/if}</span><ArrowUpRight size={15}/></button>{:else}<p class="empty-results">{filters.nearby?'Aucune boîte dans un rayon de '+radiusLabel(filters.nearby.radius)+' autour de votre position'+(countBoxFilters(filters)>1?' avec ces filtres.':'.'):filtered?'Aucune boîte ne correspond à ces filtres.':'Aucune boîte dans cette zone. Déplacez la carte.'}</p>{/each}{#if mapData.truncated}<p class="empty-results">Affichage limité à 1 000 boîtes. {filtered?'Précisez les filtres pour réduire les résultats.':'Zoomez pour réduire la zone.'}</p>{/if}{/if}</div>
   {#if current}<div class="result-detail"><div><strong>{current.name}</strong><button aria-label="Fermer la fiche" onclick={()=>selectedBox=null}><X size={16}/></button></div>{#if current.description}<p>{current.description}</p>{/if}<p class="detail-address">{current.address}<br/>{current.postalCode} {current.city}</p>{#if current.distance!=null}<p class="detail-distance">À {formatDistance(current.distance)} de votre position</p>{/if}{#if current.department}<p class="detail-department">{current.department}{current.departmentCode?' · '+current.departmentCode:''}</p>{/if}<button class="btn detail-recenter" onclick={()=>locate(current)}><MapPin size={16}/>Recentrer sur la boîte</button><a target="_blank" rel="noopener noreferrer" href={'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(current.latitude+','+current.longitude)}>Ouvrir avec Google Maps <ArrowUpRight size={16}/></a>{#key current.id}<BoxBooks boxId={current.id} onDeposited={()=>{depositedBoxId=current.id;refresh++;}}/>{/key}</div>{/if}
   </section>
- {:else}
+ {:else if view==='table'}
   <div class="home-table-scroll"><table class="home-table"><caption class="sr-only">Boîtes à livres</caption><thead><tr>{#each [{key:'name',label:'Nom'},{key:'address',label:'Adresse'},{key:'city',label:'Ville'}] as column}<th scope="col" aria-sort={sort===column.key?(ascending?'ascending':'descending'):'none'}><button onclick={()=>order(column.key as 'name'|'city'|'address')}>{column.label}<ArrowsDownUp size={14}/></button></th>{/each}<th scope="col"><span class="sr-only">Action</span></th></tr></thead><tbody aria-busy={loading}>{#if loading}{#each Array(6) as _}<tr aria-hidden="true"><td><LoadingSkeleton variant="table-name" announce={false}/></td><td><LoadingSkeleton variant="table-address" announce={false}/></td><td><LoadingSkeleton variant="table-city" announce={false}/></td><td><LoadingSkeleton variant="table-action" announce={false}/></td></tr>{/each}<tr class="sr-only"><td colspan="4"><span role="status">Chargement des lieux…</span></td></tr>{:else if loadError}<tr><td colspan="4" class="table-empty"><div role="alert">{loadError} <button onclick={()=>refresh++}>Réessayer</button></div></td></tr>{:else}{#each tableData.items as b,i}<tr><td><span class="row-number">{number.format((tableData.page-1)*tableData.pageSize+i+1)}</span><strong>{b.name}</strong></td><td>{b.address}</td><td>{b.city}</td><td><button class="table-map-link" aria-label={'Localiser '+b.name} onclick={()=>locate(b)}><MapPin size={18}/><span>Localiser</span></button></td></tr>{:else}<tr><td colspan="4" class="table-empty">Aucun résultat. Essayez une autre recherche.</td></tr>{/each}{/if}</tbody></table></div>
   <div class="table-pagination"><div class="page-size-control"><span>Lignes par page</span><PageSizeSelect value={pageSize} disabled={loading} onChange={value=>{pageSize=value;page=1;}}/></div><span class="page-range" aria-live="polite">{tableData.total===0?'0 résultat':`${number.format((tableData.page-1)*tableData.pageSize+1)}–${number.format(Math.min(tableData.page*tableData.pageSize,tableData.total))} sur ${number.format(tableData.total)}`}</span><nav class="page-navigation" aria-label="Pagination du tableau"><button class="btn" disabled={loading||tableData.page<=1} onclick={()=>page=tableData.page-1}><CaretLeft size={16}/><span>Précédent</span></button><span>{number.format(tableData.page)} / {number.format(tableData.pages)}</span><button class="btn" disabled={loading||tableData.page>=tableData.pages} onclick={()=>page=tableData.page+1}><span>Suivant</span><CaretRight size={16}/></button></nav></div>
+ {:else}
+  <section class="books-panel" aria-label="Livres des boîtes"><BookShelf bind:total={booksTotal}/></section>
  {/if}
  </div>
 
@@ -120,9 +132,9 @@
  .table-pagination{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 24px;border-top:1px solid var(--border);font-size:12px;color:var(--text-secondary);font-variant-numeric:tabular-nums}
  .page-size-control,.page-navigation{display:flex;align-items:center;gap:12px;margin:0}.page-range{white-space:nowrap}.page-navigation>span{min-width:48px;text-align:center}.page-navigation button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:8px 12px;border:1px solid var(--border);border-radius:var(--control-radius);background:transparent;font-size:12px;font-weight:400;line-height:20px;color:var(--text-secondary);box-shadow:none}.page-navigation button:hover:not(:disabled) :global(svg){color:var(--accent)}.page-navigation button:disabled{cursor:default;opacity:.4}
 
- .empty-results button,.table-empty button{color:var(--accent);text-decoration:underline;padding:8px}.home-content{isolation:isolate}
+ .empty-results button,.table-empty button{color:var(--accent);text-decoration:underline;padding:8px}.home-content{isolation:isolate}.books-panel{position:absolute;inset:0;overflow:auto;padding:0 16px;background:var(--surface)}
  @media(max-width:700px){.table-pagination{flex-wrap:wrap;padding:12px;gap:12px}.page-navigation{width:100%;justify-content:space-between}.page-size-control{gap:8px}.page-range{margin-left:auto}}
- @media(max-width:380px){.home-toolbar{gap:12px}.page-navigation{gap:8px}.page-navigation button{padding:8px}}
+ @media(max-width:380px){.view-control{gap:12px}.home-toolbar{gap:12px}.page-navigation{gap:8px}.page-navigation button{padding:8px}}
  @media(max-width:760px){.locked-add{width:40px;min-width:40px;height:40px;padding:0;gap:0;justify-content:center;font-size:0;border-radius:8px}.locked-add :global(svg){width:20px;height:20px}}
  @media(max-width:700px){.map-results.has-selection{max-height:55%}.has-selection .results-heading,.has-selection .results-scroll{display:none}.has-selection .result-detail{border-top:0;overflow:auto;min-height:0;flex-shrink:1}}
  @media(min-width:701px){.has-selection .result-detail{flex-shrink:0;max-height:75vh}}
