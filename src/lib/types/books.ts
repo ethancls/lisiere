@@ -10,6 +10,9 @@ export type BoxBook = {
 
 export const maxBookTitleLength = 150;
 export const maxBookGenreLength = 80;
+export const bookGenres = ['Roman', 'Policier', 'Science-fiction', 'Fantasy', 'Jeunesse', 'Bande dessinée', 'Poésie', 'Théâtre', 'Biographie', 'Essai', 'Histoire', 'Autre'] as const;
+export type BookGenre = typeof bookGenres[number];
+export const isBookGenre = (value: string): value is BookGenre => (bookGenres as readonly string[]).includes(value);
 export const maxBookPublisherLength = 80;
 
 export const bookFields = [

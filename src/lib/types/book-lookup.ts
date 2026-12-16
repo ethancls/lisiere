@@ -9,7 +9,9 @@ export type BookCandidate = {
 
 export const bookLookupSource = 'Open Library (Internet Archive, CC0) et Bibliothèque nationale de France (Licence Ouverte 2.0)';
 
-const genreRules: [string, RegExp][] = [
+import type {BookGenre} from './books.ts';
+
+const genreRules: [BookGenre, RegExp][] = [
  ['Jeunesse', /\b(children|childrens|juvenile|young adult|jeunesse|enfants?)\b/],
  ['Policier', /\b(detective|mystery|crime fiction|police|thriller|polar)\b/],
  ['Science-fiction', /\b(science fiction|science-fiction|sci-fi)\b/],
