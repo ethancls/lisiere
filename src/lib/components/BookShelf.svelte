@@ -74,7 +74,7 @@
      {#if book.author}<span class="book-author">{book.author}</span>{/if}
      {#if book.genre || book.publisher}<span class="book-meta">{[book.genre, book.publisher].filter(Boolean).join(' · ')}</span>{/if}
      <span class="book-box"><span class="sr-only">Dans la boîte : </span>{box.name}<br/>{box.place}</span>
-     {#if canFavorite}<FavoriteButton type="livre" id={book.id} initial={book.favorite} label={book.title}/>{/if}
+     {#if canFavorite}{#if book.reference}<FavoriteButton type="livre" cible={book.reference} title={book.title} author={book.author} initial={book.favorite} label={book.title}/>{/if}{/if}
     </li>
    {/each}
   </ul>

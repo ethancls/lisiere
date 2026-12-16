@@ -2,7 +2,7 @@
  import Star from 'phosphor-svelte/lib/StarIcon';
  import type {FavoriteType} from '#lib/types/favorites.ts';
 
- let {type, id, label, initial, onChange}: {type: FavoriteType; id: number; label: string; initial?: boolean; onChange?: (favorite: boolean) => void} = $props();
+ let {type, cible, label, title, author = null, initial, onChange}: {type: FavoriteType; cible: string; label: string; title?: string; author?: string | null; initial?: boolean; onChange?: (favorite: boolean) => void} = $props();
  let favorite = $state(false), loaded = $state(false), pending = $state(false), error = $state(''), status = $state('');
 
  $effect(() => {
@@ -13,7 +13,7 @@
   }
   const controller = new AbortController();
   loaded = false;
-  fetch(`/api/favoris/${type}/${id}`, {signal: controller.signal})
+  fetch(`/api/favoris/${type}/${encodeURIComponent(cible)}`, {signal: controller.signal})
    .then(async response => {
     const data = await response.json();
     if (!response.ok) throw new Error(data.message);
@@ -32,8 +32,8 @@
   error = '';
   status = '';
   try {
-   const response = await fetch(next ? '/api/favoris' : `/api/favoris/${type}/${id}`, next
-    ? {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({type, id})}
+   const response = await fetch(next ? '/api/favoris' : `/api/favoris/${type}/${encodeURIComponent(cible)}`, next
+    ? {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(type === 'boite' ? {type, id: Number(cible)} : {type, reference: cible, title, author})}
     : {method: 'DELETE'});
    const data = await response.json();
    if (!response.ok) throw new Error(data.message);

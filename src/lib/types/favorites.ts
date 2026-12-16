@@ -1,3 +1,5 @@
+import {normalizeIsbn} from './book-lookup.ts';
+
 export const favoriteTypes = ['boite', 'livre'] as const;
 export type FavoriteType = typeof favoriteTypes[number];
 export const isFavoriteType = (value: string): value is FavoriteType => (favoriteTypes as readonly string[]).includes(value);
@@ -15,10 +17,9 @@ export interface FavoriteBox {
 }
 
 export interface FavoriteBook {
- id: number;
+ reference: string;
  title: string;
  author: string | null;
- genre: string | null;
  addedAt: string;
  boxId: number | null;
  boxReference: string | null;
@@ -51,4 +52,17 @@ export interface Page<T> {
 
 export interface NotificationPage extends Page<AppNotification> {
  unread: number;
+}
+
+export const bookWorkKeyPattern = /^\/works\/OL\d{1,12}W$/;
+export const bookReferencePattern = /^(isbn:\d{13}|ol:\/works\/OL\d{1,12}W)$/;
+export const isBookReference = (value: string) => bookReferencePattern.test(value);
+export const maxFavoriteTitleLength = 150;
+export const maxFavoriteAuthorLength = 150;
+
+export function bookReference(isbn: string | null | undefined, workKey: string | null | undefined) {
+ const normalized = isbn ? normalizeIsbn(isbn) : null;
+ if (normalized) return `isbn:${normalized}`;
+ if (workKey && bookWorkKeyPattern.test(workKey)) return `ol:${workKey}`;
+ return null;
 }

@@ -16,7 +16,7 @@
  let titleInput = $state<HTMLInputElement>();
  let isbnStatus = $state(''), isbnBusy = $state(false), isbnController: AbortController | undefined;
  let suggestions = $state<BookCandidate[]>([]), suggestOpen = $state(false), titleFocused = $state(false);
- let activeIndex = $state(-1), suggestStatus = $state(''), selectedTitle = $state('');
+ let activeIndex = $state(-1), suggestStatus = $state(''), selectedTitle = $state(''), workKey = $state('');
  const listVisible = $derived(titleFocused && suggestOpen && suggestions.length > 0);
 
  function emptyValues() {
@@ -123,6 +123,7 @@
   activeIndex = -1;
   values.title = candidate.title;
   selectedTitle = normalizedTitle(candidate.title);
+  workKey = candidate.workKey ?? '';
   fillEmpty('author', candidate.author);
   const firstPublication = candidate.year ? `1re parution ${candidate.year}` : null;
   if (!candidate.isbn) {
@@ -212,6 +213,7 @@
   try {
    const data: Record<string, string> = Object.fromEntries(new FormData(event.currentTarget)) as Record<string, string>;
    if (data.isbn) data.isbn = normalizeIsbn(data.isbn) ?? data.isbn;
+   if (normalizedTitle(data.title ?? '') !== selectedTitle) data.workKey = '';
    const response = await fetch(endpoint, {
     method: 'POST',
     headers: {'Content-Type': 'application/json'},
@@ -243,6 +245,7 @@
    depositError = '';
    values = emptyValues();
    selectedTitle = '';
+   workKey = '';
    suggestions = [];
    suggestOpen = false;
    isbnStatus = '';
@@ -251,6 +254,7 @@
   }}><Plus size={16}/>Ajouter un livre</button>
  {:else}
   <form onsubmit={submit} aria-busy={pending}>
+   <input type="hidden" name="workKey" value={workKey}/>
    {#each bookFields as {name, label, max, required} (name)}
     <div class="field">
      <label for={'book-' + name}>{label}{#if !required} <span>facultatif</span>{/if}</label>
@@ -321,7 +325,7 @@
       {#if book.genre}<span>{book.genre}</span>{/if}
       {#if book.isbn}<span>ISBN {book.isbn}</span>{/if}
       {#if book.info}<span>{book.info}</span>{/if}
-      {#if canFavorite}<FavoriteButton type="livre" id={book.id} initial={book.favorite} label={book.title}/>{/if}
+      {#if canFavorite}{#if book.reference}<FavoriteButton type="livre" cible={book.reference} title={book.title} author={book.author} initial={book.favorite} label={book.title}/>{/if}{/if}
      </li>
     {:else}
      <li>Aucun livre renseigné pour le moment.</li>

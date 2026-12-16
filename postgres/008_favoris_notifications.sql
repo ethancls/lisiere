@@ -1,22 +1,29 @@
--- Favoris et notifications. Additif : deux tables nouvelles, aucune table ni donnée existante modifiée.
--- favoris : un favori par utilisateur et par cible (boîte ou exemplaire). id_cible n'a pas de clé étrangère
--- car la cible est polymorphe ; les lignes disparaissent avec le compte (ON DELETE CASCADE sur id_uti).
+-- Favoris et notifications. Additif : une colonne nullable sur ouvrages et deux tables nouvelles.
+-- ouvrages.ref_livre : identifiant du livre tel que renvoyé par la recherche (isbn:<ISBN-13> ou ol:/works/OL…W).
+-- Colonne nullable sans valeur par défaut : modification de catalogue sans réécriture de la table.
+ALTER TABLE bdd_clap.ouvrages ADD COLUMN IF NOT EXISTS ref_livre varchar(40);
+CREATE INDEX IF NOT EXISTS ouvrages_ref_livre_idx ON bdd_clap.ouvrages (ref_livre) WHERE ref_livre IS NOT NULL;
+-- favoris : cible = identifiant de boîte (texte d'entier) ou référence de livre. titre et auteur sont
+-- des copies affichées dans l'onglet, pour un livre favori qui n'est dans aucune boîte.
+-- Pas de clé étrangère sur cible (cible polymorphe). Les lignes disparaissent avec le compte.
 CREATE TABLE IF NOT EXISTS bdd_clap.favoris (
  id_favori bigserial PRIMARY KEY,
  id_uti integer NOT NULL REFERENCES bdd_clap.utilisateurs(id_uti) ON DELETE CASCADE,
  type text NOT NULL CHECK (type IN ('boite', 'livre')),
- id_cible integer NOT NULL,
+ cible text NOT NULL CHECK (char_length(cible) BETWEEN 1 AND 40),
+ titre varchar(150),
+ auteur varchar(150),
  cree_le timestamptz NOT NULL DEFAULT now(),
- CONSTRAINT favoris_utilisateur_cible_unique UNIQUE (id_uti, type, id_cible)
+ CONSTRAINT favoris_utilisateur_cible_unique UNIQUE (id_uti, type, cible)
 );
-CREATE INDEX IF NOT EXISTS favoris_cible_idx ON bdd_clap.favoris (type, id_cible);
--- notifications : une ligne par utilisateur et par exemplaire déposé, ce qui évite les doublons
--- lorsque l'utilisateur a mis en favori à la fois la boîte et le livre. Aucun nom de déposant n'est stocké.
+CREATE INDEX IF NOT EXISTS favoris_cible_idx ON bdd_clap.favoris (type, cible);
+-- notifications : une ligne par utilisateur et par exemplaire déposé (pas de doublon si boîte et livre
+-- sont tous deux favoris). Aucun nom de déposant n'est stocké.
 CREATE TABLE IF NOT EXISTS bdd_clap.notifications (
  id_notification bigserial PRIMARY KEY,
  id_uti integer NOT NULL REFERENCES bdd_clap.utilisateurs(id_uti) ON DELETE CASCADE,
  type text NOT NULL CHECK (type IN ('boite', 'livre')),
- id_cible integer NOT NULL,
+ id_cible text NOT NULL,
  id_exemplaire integer NOT NULL REFERENCES bdd_clap.exemplaires(id_exemplaire) ON DELETE CASCADE,
  id_boite integer NOT NULL REFERENCES bdd_clap.boites(id_boite) ON DELETE CASCADE,
  cree_le timestamptz NOT NULL DEFAULT now(),
