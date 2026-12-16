@@ -3,7 +3,7 @@ import { json, redirect } from '@sveltejs/kit';
 import { building } from '$app/env';
 import { auth } from '#lib/server/auth.ts';
 import { svelteKitHandler } from 'better-auth/svelte-kit';
-const VISITOR_READ_ROUTES = new Set(['/', '/api/boxes', '/api/communes']);
+const VISITOR_READ_ROUTES = new Set(['/', '/api/boxes', '/api/books', '/api/communes']);
 const VISITOR_BOOK_READ = /^\/api\/boxes\/\d+\/books$/;
 export const handle: Handle = async ({ event, resolve }) => {
  const session = await auth.api.getSession({ headers: event.request.headers });
