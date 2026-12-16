@@ -42,6 +42,8 @@
 
 <style>
  .about-panel{position:absolute;inset:0;overflow:auto;background:var(--surface);color:var(--text-secondary);font-size:14.67px;line-height:1.7}
+ :root[data-theme=light] .about-panel{background:#f0b785}
+ :root[data-theme=light] .about-notes,:root[data-theme=light] .about-sources{color:var(--text-secondary)}
  .about-inner{max-width:720px;margin:0 auto;padding:32px 24px 48px;overflow-wrap:anywhere}
  h2{font-size:24px;color:var(--text);margin:0 0 24px}
  h3{font-size:14.67px;font-weight:700;color:var(--text);margin:32px 0 8px;letter-spacing:0}
