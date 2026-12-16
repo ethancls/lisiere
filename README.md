@@ -64,6 +64,8 @@ Les déclarations Drizzle sont dans `src/lib/server/postgres/schema.ts`. Toute �
 
 Le système visuel est documenté dans `docs/design-system.md`, avec les retouches guidées par [unslop, Damir Sokolovsky](https://github.com/heydamir/unslop) (CC BY 4.0). Thèmes clair/sombre, logo aux quatre livres fourni par Marine, carte bord à bord et tableau triable.
 
+L’onglet « Qui sommes nous » affiche le contenu de `src/lib/content/about.ts` (blocs typés : titres, paragraphes, notes, sources, galerie) ; les photos sont dans `static/about/` et doivent porter un texte alternatif.
+
 ## Chargement progressif
 
 La page serveur renvoie uniquement le profil connecté. Les boîtes viennent de `/api/boxes` : `mode=table` (pagination, tri et recherche serveur) ou `mode=map`. Sans filtres, la carte utilise ses bornes (`west`, `east`, `south`, `north`) et l’index GiST existant sur `geom` pour les vues locales. Le compte et les résultats partagent un snapshot PostgreSQL en lecture seule. Les paramètres sont validés et les appels exigent une session.
