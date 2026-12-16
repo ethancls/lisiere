@@ -2,7 +2,7 @@ import {error, json} from '@sveltejs/kit';
 import type {RequestHandler} from './$types';
 import {pool} from '#lib/server/postgres/index.ts';
 import {depositBook, listBoxBooks} from '#lib/server/postgres/books.ts';
-import {bookFields} from '#lib/types/books.ts';
+import {bookFields, isBookGenre} from '#lib/types/books.ts';
 import {transitionOrigins} from '#lib/transition-origins.ts';
 
 function boxId(id: string) {
@@ -36,6 +36,7 @@ export const POST: RequestHandler = async ({params, locals, request, url}) => {
   if (required && !parsed[name]) error(400, `${label} : champ obligatoire.`);
   if ([...parsed[name]].length > max) error(400, `${label} : ${max} caractères maximum.`);
  }
+ if (parsed.genre && !isBookGenre(parsed.genre)) error(400, 'Genre : choisissez une valeur proposée dans la liste.');
  const book = await depositBook(pool, id, Number(locals.user.id), {
   ...parsed, publisher: parsed.publisher || null, isbn: parsed.isbn || null, info: parsed.info || null, genre: parsed.genre || null
  }).catch(() => {

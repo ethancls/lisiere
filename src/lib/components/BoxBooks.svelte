@@ -1,5 +1,5 @@
 <script lang="ts">
- import {bookFields, type BoxBook} from '#lib/types/books.ts';
+ import {bookFields, bookGenres, type BoxBook} from '#lib/types/books.ts';
  import {bookLookupSource, minTitleQueryLength, normalizeIsbn, titleSuggestionDelay, type BookCandidate} from '#lib/types/book-lookup.ts';
  import Plus from 'phosphor-svelte/lib/PlusIcon';
  import {tick} from 'svelte';
@@ -276,6 +276,11 @@
         {/each}
        </ul>
       {/if}
+     {:else if name === 'genre'}
+      <select id={'book-' + name} class="input" {name} bind:value={values[name]}>
+       <option value="">Non renseigné</option>
+       {#each bookGenres as genre (genre)}<option value={genre}>{genre}</option>{/each}
+      </select>
      {:else if name === 'isbn'}
       <div class="lookup-row">
        <input id={'book-' + name} class="input" {name} maxlength="17" inputmode="numeric" autocomplete="off" readonly={pending}

@@ -3,6 +3,7 @@ import {test} from 'node:test';
 import {BookLookupUnavailable, createBookLookup} from '../src/lib/server/book-lookup/index.ts';
 import {openLibraryProvider} from '../src/lib/server/book-lookup/open-library.ts';
 import {genreFromSubjects, normalizeIsbn} from '../src/lib/types/book-lookup.ts';
+import {bookGenres} from '../src/lib/types/books.ts';
 
 const edition = isbn => ({
  [`ISBN:${isbn}`]: {
@@ -13,6 +14,13 @@ const edition = isbn => ({
  }
 });
 const json = (body, init) => Response.json(body, init);
+
+test('every genre the mapping returns belongs to the closed list of the form',() => {
+ for (const subjects of [['Fiction'], ['Children\'s fiction'], ['Crime fiction'], ['Poetry'], ['History'], ['Biography'], ['Essays'], ['Plays'], ['Fantasy'], ['Science fiction'], ['Comics & graphic novels']]) {
+  const genre = genreFromSubjects(subjects);
+  assert.ok(bookGenres.includes(genre), `${subjects} -> ${genre}`);
+ }
+});
 
 test('Open Library subjects map to a short closed list of genres, or nothing',() => {
  assert.equal(genreFromSubjects(['Fiction', 'Murder', 'Homicide', 'History', 'Young men']), 'Roman');

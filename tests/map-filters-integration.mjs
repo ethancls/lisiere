@@ -38,7 +38,7 @@ try{
   assert.equal(res.status,201);
   return (await res.json()).book.id;
  };
- await deposit(a,'Les Jardins '+suffix,'Polar');
+ await deposit(a,'Les Jardins '+suffix,'Policier');
  await deposit(a,'Une autre histoire','Roman');
  await deposit(b,'Les Jardins '+suffix+' %_ littéral','Roman');
  const removed=await deposit(c,'Les Jardins '+suffix,'Roman');
