@@ -17,7 +17,7 @@ label[for=new-password],label[for=confirmation]{margin-bottom:8px}
 
 /* Account UI tokens — polish guided by unslop, Damir Sokolovsky (CC BY 4.0). */
 :root{--clap-lavender:#B0BAD9;--clap-mint:#9CD9C8;--clap-brown:#8C5637;--clap-peach:#F2B694;--page:#17181f;--surface:#20212a;--surface-raised:#2d303e;--text:#f3f1f5;--text-secondary:#c0c3d1;--muted:#a6aabb;--border:#ffffff24;--accent:var(--clap-mint);--on-accent:#182929;--positive:var(--clap-mint);--negative:#ffaaa5;--field:#191a23;--field-border:#6f7488;--story-text:var(--clap-lavender);--error-surface:#bc615520}
-:root[data-theme=light]{color-scheme:only light;--page:#faf9fc;--surface:#ffffff;--surface-raised:#eceef6;--text:#242731;--text-secondary:#4a5060;--muted:#585e70;--border:#292d422b;--accent:var(--clap-brown);--on-accent:#fff;--positive:#246452;--negative:#a72e2b;--field:#ffffff;--field-border:#808498;--story-text:var(--clap-brown);--error-surface:#a72e2b10}
+:root[data-theme=light]{color-scheme:only light;--page:#fffcf8;--tab-list:#a8d7ce;--tab-map:#baddea;--tab-ink:#1d2330;--surface:#ffffff;--surface-raised:#eceef6;--text:#242731;--text-secondary:#4a5060;--muted:#585e70;--border:#292d422b;--accent:var(--clap-brown);--on-accent:#fff;--positive:#246452;--negative:#a72e2b;--field:#ffffff;--field-border:#808498;--story-text:var(--clap-brown);--error-surface:#a72e2b10}
 :root{background:var(--page);color:var(--text)}
 
 
