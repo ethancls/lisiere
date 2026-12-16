@@ -1,18 +1,20 @@
 import type {Pool} from 'pg';
 import type {BookInput, BoxBook} from '../../types/books.ts';
+import {notifyFavoriteDeposit} from './favorites.ts';
 
-export async function listBoxBooks(pool: Pool, boxId: number) {
+export async function listBoxBooks(pool: Pool, boxId: number, userId: number | null) {
  const {rows} = await pool.query<{books: BoxBook[]}>(`
   SELECT COALESCE((
    SELECT json_agg(json_build_object('id', e.id_exemplaire, 'title', o.titre,
-    'author', o.auteur, 'publisher', o.editeur, 'isbn', o.isbn, 'info', o.infos, 'genre', o.genre)
+    'author', o.auteur, 'publisher', o.editeur, 'isbn', o.isbn, 'info', o.infos, 'genre', o.genre,
+    'favorite', EXISTS (SELECT 1 FROM bdd_clap.favoris f WHERE f.id_uti = $2 AND f.type = 'livre' AND f.id_cible = e.id_exemplaire))
     ORDER BY p.date_maj DESC NULLS LAST, e.id_exemplaire DESC)
    FROM bdd_clap.livre_position p
    JOIN bdd_clap.exemplaires e USING (id_exemplaire)
    JOIN bdd_clap.ouvrages o USING (id_ouvrage)
    WHERE p.id_boite = b.id_boite
   ), '[]'::json) AS books
-  FROM bdd_clap.boites b WHERE b.id_boite = $1`, [boxId]);
+  FROM bdd_clap.boites b WHERE b.id_boite = $1`, [boxId, userId]);
  return rows[0]?.books ?? null;
 }
 
@@ -36,6 +38,7 @@ export async function depositBook(pool: Pool, boxId: number, userId: number, boo
   await client.query(`
    INSERT INTO bdd_clap.mouvements (id_exemplaire, id_boite, id_uti, type)
    VALUES ($1, $2, $3, 'Depot')`, [copy.id_exemplaire, boxId, userId]);
+  await notifyFavoriteDeposit(client, {exemplaireId: copy.id_exemplaire, boxId, depositorId: userId, title: book.title, author: book.author});
   await client.query('COMMIT');
   return {id: copy.id_exemplaire, ...book};
  } catch (error) {

@@ -11,9 +11,9 @@ function boxId(id: string) {
  return parsed;
 }
 
-export const GET: RequestHandler = async ({params}) => {
+export const GET: RequestHandler = async ({params, locals}) => {
  const id = boxId(params.id);
- const books = await listBoxBooks(pool, id).catch(() => error(503, 'Les livres ne sont pas disponibles pour le moment.'));
+ const books = await listBoxBooks(pool, id, locals.user ? Number(locals.user.id) : null).catch(() => error(503, 'Les livres ne sont pas disponibles pour le moment.'));
  if (!books) error(404, 'Cette boîte n’existe pas.');
  return json({books}, {headers: {'Cache-Control': 'private, no-store'}});
 };

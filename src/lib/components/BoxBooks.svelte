@@ -4,7 +4,9 @@
  import Plus from 'phosphor-svelte/lib/PlusIcon';
  import {tick} from 'svelte';
 
- let {boxId,onDeposited}: {boxId: string;onDeposited:()=>void} = $props();
+ import FavoriteButton from '#lib/components/FavoriteButton.svelte';
+
+ let {boxId,onDeposited,canFavorite = false}: {boxId: string;onDeposited:()=>void;canFavorite?:boolean} = $props();
  const endpoint = $derived('/api/boxes/' + encodeURIComponent(boxId.replace(/^pg:/, '')) + '/books');
  let books = $state<BoxBook[]>([]);
  let loading = $state(true), listError = $state(''), retry = $state(0);
@@ -319,6 +321,7 @@
       {#if book.genre}<span>{book.genre}</span>{/if}
       {#if book.isbn}<span>ISBN {book.isbn}</span>{/if}
       {#if book.info}<span>{book.info}</span>{/if}
+      {#if canFavorite}<FavoriteButton type="livre" id={book.id} initial={book.favorite} label={book.title}/>{/if}
      </li>
     {:else}
      <li>Aucun livre renseigné pour le moment.</li>

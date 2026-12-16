@@ -16,7 +16,8 @@
     "check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
     "db:migrate": "node --env-file=.env scripts/migrate-postgres.ts",
     "test:auth": "node --env-file=.env tests/postgres-integration.mjs",
-    "test:settings": "node --env-file=.env tests/settings-integration.mjs"
+    "test:settings": "node --env-file=.env tests/settings-integration.mjs",
+    "test:favorites": "node --env-file=.env tests/favorites-integration.mjs"
   },
   "devDependencies": {
     "@skeletonlabs/skeleton": "^5.0.4",

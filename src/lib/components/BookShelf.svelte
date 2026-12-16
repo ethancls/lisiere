@@ -1,8 +1,9 @@
 <script lang="ts">
  import LoadingSkeleton from '#lib/components/LoadingSkeleton.svelte';
+ import FavoriteButton from '#lib/components/FavoriteButton.svelte';
  import type {BookCopy, BookCopyPage} from '#lib/types/books.ts';
 
- let {total = $bindable<number | null>(null)}: {total?: number | null} = $props();
+ let {total = $bindable<number | null>(null), canFavorite = false}: {total?: number | null; canFavorite?: boolean} = $props();
  let items = $state<BookCopy[]>([]), page = $state(0), hasMore = $state(false);
  let loading = $state(true), loadingMore = $state(false), error = $state(''), moreError = $state(''), retry = $state(0);
  const number = new Intl.NumberFormat('fr-FR');
@@ -73,6 +74,7 @@
      {#if book.author}<span class="book-author">{book.author}</span>{/if}
      {#if book.genre || book.publisher}<span class="book-meta">{[book.genre, book.publisher].filter(Boolean).join(' · ')}</span>{/if}
      <span class="book-box"><span class="sr-only">Dans la boîte : </span>{box.name}<br/>{box.place}</span>
+     {#if canFavorite}<FavoriteButton type="livre" id={book.id} initial={book.favorite} label={book.title}/>{/if}
     </li>
    {/each}
   </ul>
