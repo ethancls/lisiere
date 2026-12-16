@@ -1,5 +1,6 @@
 import {z} from 'zod';
 import {genreFromSubjects, type BookCandidate} from '../../types/book-lookup.ts';
+import {bookWorkKeyPattern} from '../../types/favorites.ts';
 import {BookLookupUnavailable, type BookLookupProvider} from './index.ts';
 
 const origin = 'https://openlibrary.org';
@@ -18,7 +19,8 @@ const searchResponse = z.object({
   title: z.string(),
   author_name: z.array(z.string()).optional(),
   first_publish_year: z.number().int().optional(),
-  isbn: z.array(z.string()).optional()
+  isbn: z.array(z.string()).optional(),
+  key: z.string().optional()
  }))
 });
 
@@ -83,7 +85,7 @@ export function openLibraryProvider(request: typeof globalThis.fetch = globalThi
   async searchTitle(query) {
    const payload = await get('/search.json', {
     title: query,
-    fields: 'title,author_name,first_publish_year,isbn',
+    fields: 'key,title,author_name,first_publish_year,isbn',
     limit: '6'
    });
    const parsed = searchResponse.safeParse(payload);
@@ -96,7 +98,8 @@ export function openLibraryProvider(request: typeof globalThis.fetch = globalThi
      publisher: null,
      year: plausibleYear(doc.first_publish_year),
      isbn: doc.isbn?.find(value => /^97[89]\d{10}$/.test(value)) ?? null,
-     genre: null
+     genre: null,
+     workKey: doc.key && bookWorkKeyPattern.test(doc.key) ? doc.key : null
     }] : [];
    });
   }
