@@ -4,6 +4,8 @@
  import {page} from '$app/state';
  import {pagedList} from '#lib/paged-list.svelte.ts';
  import {Segmented} from '#lib/components/ui';
+ import ListPage from '#lib/components/ListPage.svelte';
+ import {plural} from '#lib/components/favorites-format.ts';
  import NotificationsList from '#lib/components/NotificationsList.svelte';
  import FavoriteBoxes from '#lib/components/FavoriteBoxes.svelte';
  import FavoriteBooks from '#lib/components/FavoriteBooks.svelte';
@@ -31,11 +33,17 @@
   {value: 'livres', label: books.loaded ? `Livres (${books.total})` : 'Livres'}
  ]);
 
+ const count = $derived(
+  view === 'notifications' ? (notes.loaded ? plural(unread, 'non lue', 'non lues') : '')
+  : view === 'boites' ? (boxes.loaded ? plural(boxes.total, 'boîte', 'boîtes') : '')
+  : books.loaded ? plural(books.total, 'livre', 'livres') : ''
+ );
+
  function choose(next: string) {
   const url = new URL(page.url.href);
   if (next === 'notifications') url.searchParams.delete('vue');
   else url.searchParams.set('vue', next);
-  void goto(url.pathname + url.search, {replace: true, shallow: true});
+  void goto(url.pathname + url.search, {replace: true, reset: false});
  }
 
  onMount(() => {
@@ -45,23 +53,22 @@
  });
 </script>
 
-<section class="favorites-panel" aria-label="Favoris et notifications">
- <div class="fav-page">
-  <div class="fav-tabs"><Segmented label="Favoris" {items} value={view} onValueChange={choose}/></div>
-  {#if view === 'notifications'}
-   <NotificationsList {notes} {unread} onRead={setUnread}/>
-  {:else if view === 'boites'}
-   <FavoriteBoxes {boxes}/>
-  {:else}
-   <FavoriteBooks {books} bind:openFollow/>
-  {/if}
- </div>
- </section>
+{#snippet tabs()}
+ <div class="fav-tabs"><Segmented label="Favoris" {items} value={view} onValueChange={choose}/></div>
+{/snippet}
+
+<ListPage title="Favoris" {count}>
+ {#if view === 'notifications'}
+  <NotificationsList {tabs} {notes} {unread} onRead={setUnread}/>
+ {:else if view === 'boites'}
+  <FavoriteBoxes {tabs} {boxes}/>
+ {:else}
+  <FavoriteBooks {tabs} {books} bind:openFollow/>
+ {/if}
+</ListPage>
 
 <style>
- .favorites-panel{position:absolute;inset:0;overflow:auto;padding:16px 16px 24px;background:var(--surface)}
- .fav-page{max-width:880px;margin:0 auto;display:grid;gap:16px}
  .fav-tabs{max-width:100%;overflow-x:auto}
  .fav-tabs :global(.segmented button){height:40px}
- @media(max-width:700px){.fav-tabs{display:grid}.fav-tabs :global(.segmented button){height:44px;padding:0 8px}.fav-tabs :global(.segmented){display:grid;grid-template-columns:repeat(3,1fr)}}
+ @media(max-width:700px){.fav-tabs{display:grid;flex:1 1 100%}.fav-tabs :global(.segmented button){height:44px;padding:0 8px}.fav-tabs :global(.segmented){display:grid;grid-template-columns:repeat(3,1fr)}}
 </style>

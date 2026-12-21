@@ -47,8 +47,8 @@
  .count{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
  .grab{display:none}
  .results-scroll{overflow:auto;flex:1;min-height:0}
- .has-selection .results-scroll{flex:0 1 auto;max-height:30%}
- .has-selection :global(.result-detail){border-top:1px solid var(--border)}
+ .map-results.has-selection{width:420px;height:calc(100% - 40px);background:var(--surface-raised)}
+ .has-selection .results-heading,.has-selection .results-scroll{display:none}
  .result-row{display:flex;align-items:center;gap:12px;text-align:left;width:100%;min-height:56px;padding:12px 16px;border-bottom:1px solid var(--border)}
  .result-row:last-child{border-bottom:0}
  .result-row.chosen{background:var(--surface-raised)}
@@ -63,10 +63,13 @@
  .result-row>:global(svg){color:var(--muted);flex-shrink:0}
  .empty-results{display:grid;justify-items:start;gap:8px;margin:0;padding:12px 16px;font-size:13px;color:var(--text-secondary)}
  .empty-results p{margin:0}
- @media(min-width:701px) and (max-width:1100px){.map-results{width:280px;left:16px;top:16px}.map-results.compact .results-scroll{display:none}.map-results.compact .results-heading{border-bottom:0}}
+ @media(min-width:701px) and (max-width:1100px){.map-results{width:280px;left:16px;top:16px}.map-results.has-selection{width:380px;height:calc(100% - 32px);max-height:calc(100% - 32px)}.map-results.compact .results-scroll{display:none}.map-results.compact .results-heading{border-bottom:0}}
  @media(max-width:700px){
   .map-results{top:auto;bottom:0;left:0;width:100%;max-height:none;height:min(48%,420px);border-width:1px 0 0;border-radius:var(--panel-radius) var(--panel-radius) 0 0;box-shadow:0 -4px 16px #0003;transition:height 200ms ease}
+  .map-results.has-selection{width:100%;height:75%}
   .map-results[data-snap='peek']{height:auto}
+  .map-results.has-selection[data-snap='peek']{height:auto}
+  .map-results.has-selection[data-snap='full']{height:calc(100% - 64px)}
   .map-results[data-snap='full']{height:calc(100% - 64px)}
   .map-results[data-snap='peek'] .results-scroll{display:none}
   .map-results[data-snap='peek'] .results-heading{border-bottom:0}
@@ -75,8 +78,6 @@
   .grab span{width:40px;height:4px;border-radius:99px;background:var(--border)}
   .grab:hover span{background:var(--accent)}
   .grab:focus-visible{outline:var(--focus-ring);outline-offset:-4px;border-radius:var(--panel-radius)}
-  .has-selection .results-heading,.has-selection .results-scroll{display:none}
-  .has-selection :global(.result-detail){border-top:0}
   .has-selection[data-snap='peek'] :global(.result-detail){flex:0 0 auto}
  }
  @media(prefers-reduced-motion:reduce){.map-results{transition:none}}

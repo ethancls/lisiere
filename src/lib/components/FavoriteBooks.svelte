@@ -1,5 +1,6 @@
 <script lang="ts">
- import {Button, Dialog, Field, TextInput, toast} from '#lib/components/ui';
+ import {Button, Dialog, Field, IconButton, TextInput, toast} from '#lib/components/ui';
+ import type {Snippet} from 'svelte';
  import LoadingSkeleton from '#lib/components/LoadingSkeleton.svelte';
  import BookCover from '#lib/components/ui/BookCover.svelte';
  import {boxHref, boxName, plural} from '#lib/components/favorites-format.ts';
@@ -7,8 +8,10 @@
  import {minTitleQueryLength, maxTitleQueryLength, bookLookupSource, type BookCandidate} from '#lib/types/book-lookup.ts';
  import {bookReference, maxFavoriteAuthorLength, type FavoriteBook} from '#lib/types/favorites.ts';
  import Plus from 'phosphor-svelte/lib/PlusIcon';
+ import MapPin from 'phosphor-svelte/lib/MapPinIcon';
+ import Star from 'phosphor-svelte/lib/StarIcon';
 
- let {books, openFollow = $bindable(false)}: {books: ReturnType<typeof pagedList<FavoriteBook>>; openFollow?: boolean} = $props();
+ let {tabs, books, openFollow = $bindable(false)}: {tabs: Snippet; books: ReturnType<typeof pagedList<FavoriteBook>>; openFollow?: boolean} = $props();
  const maxResults = 8;
  let busy = $state(''), error = $state('');
  let query = $state(''), searching = $state(false), searchStatus = $state(''), candidates = $state<BookCandidate[]>([]), addingReference = $state(''), addError = $state('');
@@ -92,39 +95,48 @@
 </script>
 
 <section class="fav-block" aria-labelledby="fav-books-title">
- <div class="fav-heading">
-  <h2 id="fav-books-title">Livres suivis</h2>
-  <Button variant="primary" onclick={() => openFollow = true}><Plus aria-hidden="true"/>Suivre un livre</Button>
+ <h2 class="sr-only" id="fav-books-title">Livres suivis</h2>
+ <div class="list-toolbar">
+  {@render tabs()}
+  <span class="list-action"><Button variant="primary" onclick={() => openFollow = true}><Plus aria-hidden="true"/>Suivre un livre</Button></span>
  </div>
  {#if error}<p class="fav-error" role="alert">{error}</p>{/if}
  {#if books.loading && !books.loaded}
-  <LoadingSkeleton variant="list" label="Chargement des livres suivis"/>
+  <ul class="tile-grid" aria-hidden="true">{#each Array(4) as _}<li class="tile skeleton"><LoadingSkeleton variant="list" announce={false}/></li>{/each}</ul>
+  <p class="sr-only" role="status">Chargement des livres suivis</p>
  {:else if books.error && !books.loaded}
-  <p class="fav-state" role="alert">{books.error} <Button variant="ghost" onclick={() => books.reload()}>Réessayer</Button></p>
+  <div class="list-state" role="alert"><p>{books.error}</p><Button onclick={() => books.reload()}>Réessayer</Button></div>
  {:else if books.items.length === 0}
-  <div class="fav-empty">
+  <div class="list-state">
    <p>Aucun livre suivi. Suivez un livre pour être prévenu dès qu’un exemplaire est déposé dans une boîte.</p>
    <div class="fav-empty-actions"><Button variant="primary" href="/livres">Parcourir les livres</Button><Button variant="secondary" onclick={() => openFollow = true}>Suivre un livre</Button></div>
   </div>
  {:else}
-  <ul class="fav-list">
+  <ul class="tile-grid">
    {#each books.items as book (book.reference)}
-    <li class="book">
-     <BookCover title={book.title} isbn={isbnOf(book.reference)} size="md"/>
-     <div class="book-text">
-      <strong>{book.title}</strong>
-      {#if book.author}<span class="meta">{book.author}</span>{/if}
-      {#if book.boxId === null}
-       <span class="meta">Pas encore déposé</span>
-      {:else}
-       <span class="meta"><a href={boxHref(book.boxId)}>{book.boxCount > 1 ? `Dans ${book.boxCount} boîtes` : `Dans « ${boxName(book.boxReference, book.boxId)} »`}</a>{#if book.boxCount <= 1}, {book.boxAddress ?? 'adresse non renseignée'}, {book.postalCode} {book.commune}{/if}</span>
-      {/if}
+    <li class="tile">
+     <div class="tile-main">
+      <BookCover title={book.title} isbn={isbnOf(book.reference)} size="md"/>
+      <div class="tile-text">
+       <strong class="tile-title">{book.title}</strong>
+       {#if book.author}<span class="tile-line">{book.author}</span>{/if}
+       {#if book.boxId === null}
+        <span class="tile-meta">Pas encore déposé</span>
+       {:else if book.boxCount > 1}
+        <span class="tile-meta">Dans {book.boxCount} boîtes</span>
+       {:else}
+        <span class="tile-meta">Dans « {boxName(book.boxReference, book.boxId)} », {book.boxAddress ?? 'adresse non renseignée'}, {book.postalCode} {book.commune}</span>
+       {/if}
+      </div>
      </div>
-     <Button variant="ghost" disabled={busy === book.reference} aria-label={'Ne plus suivre : ' + book.title} onclick={() => unfollow(book)}>Ne plus suivre</Button>
+     <div class="tile-actions">
+      {#if book.boxId !== null}<span class="tile-primary"><Button href={boxHref(book.boxId)} aria-label={'Voir sur la carte : ' + book.title}><MapPin aria-hidden="true"/>Voir sur la carte</Button></span>{/if}
+      <IconButton variant="ghost" disabled={busy === book.reference} aria-label={'Ne plus suivre : ' + book.title} title="Ne plus suivre" onclick={() => unfollow(book)}><Star weight="fill" color="var(--accent)" aria-hidden="true"/></IconButton>
+     </div>
     </li>
    {/each}
   </ul>
-  {#if books.hasMore}<div class="fav-more"><Button variant="secondary" disabled={books.loading} onclick={() => books.more()}>Voir plus</Button></div>{/if}
+  {#if books.hasMore}<div class="list-more"><Button variant="secondary" disabled={books.loading} onclick={() => books.more()}>Voir plus</Button></div>{/if}
   {#if books.error && books.loaded}<p class="fav-error" role="alert">{books.error}</p>{/if}
  {/if}
 </section>
@@ -167,21 +179,15 @@
 </Dialog>
 
 <style>
- .fav-heading{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;padding:0 0 12px}
- h2{font-size:14px;font-weight:500;margin:0;color:var(--text)}
  .fav-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--border)}
  .book{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border);min-width:0}
  .book-text{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1}
  strong{font-size:14px;font-weight:500;line-height:1.5;color:var(--text);overflow-wrap:anywhere}
  .meta{font-size:12px;line-height:1.5;color:var(--text-secondary);overflow-wrap:anywhere}
- .meta a{color:var(--accent);text-decoration:underline;text-underline-offset:2px}
  .source{margin:12px 0 0;color:var(--muted)}
- .fav-state{padding:12px 0;font-size:13px;color:var(--text-secondary)}
+ .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
  .fav-error{font-size:12px;color:var(--negative);margin:0 0 8px}
- .fav-empty{display:grid;justify-items:start;gap:16px;padding:16px 0;font-size:13px;color:var(--text-secondary)}
- .fav-empty p{margin:0}
- .fav-empty-actions{display:flex;flex-wrap:wrap;gap:8px}
- .fav-more{display:flex;justify-content:center;margin-top:16px}
+ .fav-empty-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
  .follow-form{display:grid;gap:8px;margin-bottom:12px}
  .follow-row{display:flex;gap:8px;align-items:flex-start}
  @media(max-width:520px){.book{flex-wrap:wrap}.book>:global(.kit-button){margin-left:auto}.follow-row{flex-direction:column;align-items:stretch}}

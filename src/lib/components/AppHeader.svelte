@@ -7,7 +7,8 @@
  import {toast} from './ui/toast.svelte.ts';
  import {explorer} from '#lib/explorer.svelte.ts';
  import {emptyBoxFilters,type Box} from '#lib/types/boxes.ts';
- let {user}:{user?:{id:string;name:string;firstName?:string|null;lastName?:string|null}|null}=$props();
+ let {user,unread=0}:{user?:{id:string;name:string;firstName?:string|null;lastName?:string|null}|null;unread?:number}=$props();
+ const accountLabel=$derived(unread>0?`Menu du compte, ${unread} ${unread>1?'notifications non lues':'notification non lue'}`:'Menu du compte');
  let logoutForm=$state<HTMLFormElement>();
  const settings=$derived(page.url.pathname==='/parametres');
  const signupHref=$derived('/inscription?retour='+encodeURIComponent(page.url.pathname+page.url.search));
@@ -26,7 +27,7 @@
   <ThemeToggle inline/>
   {#if user}
    <Menu positioning={{placement:'bottom-end',gutter:8}} onSelect={({value})=>{if(value==='settings')void goto('/parametres');if(value==='logout')logoutForm?.requestSubmit();}}>
-    <Menu.Trigger class="profile-trigger" aria-label="Menu du compte" title="Compte"><UserAvatar {user} size={40}/></Menu.Trigger>
+    <Menu.Trigger class="profile-trigger" aria-label={accountLabel} title="Compte"><UserAvatar {user} size={40}/>{#if unread>0}<span class="unread-dot" aria-hidden="true"></span>{/if}</Menu.Trigger>
     <Portal><Menu.Positioner class="account-menu-positioner"><Menu.Content class="card account-menu" aria-label="Compte">
      <Menu.Item value="settings" class="account-menu-item" aria-current={settings?'page':undefined}><Gear size={18}/><Menu.ItemText>Paramètres</Menu.ItemText></Menu.Item>
      <Menu.Item value="logout" class="account-menu-item account-menu-logout"><LogOut size={18}/><Menu.ItemText>Déconnexion</Menu.ItemText></Menu.Item>
@@ -53,7 +54,8 @@
  .hbtn :global(svg),.header-add :global(.primary svg){flex-shrink:0}
  .sr-only{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
  .header-actions form{display:flex;margin:0}.header-actions form[hidden]{display:none}
- :global(.profile-trigger){display:grid;place-items:center;width:var(--control-h-md);height:var(--control-h-md);padding:0;border:0;border-radius:50%;background:transparent;box-shadow:none;cursor:pointer}
+ :global(.profile-trigger){position:relative;display:grid;place-items:center;width:var(--control-h-md);height:var(--control-h-md);padding:0;border:0;border-radius:50%;background:transparent;box-shadow:none;cursor:pointer}
+ .unread-dot{position:absolute;top:0;right:0;width:10px;height:10px;border-radius:50%;background:var(--negative);box-shadow:0 0 0 2px var(--page)}
  :global(.profile-trigger:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
  :global(.account-menu-positioner){z-index:60}
  :global(.account-menu){width:200px;max-width:calc(100vw - 24px);padding:4px;background:var(--surface);border:1px solid var(--border);border-radius:var(--panel-radius);box-shadow:var(--popover-shadow);color:var(--text-secondary);outline:none}

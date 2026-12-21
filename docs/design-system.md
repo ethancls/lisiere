@@ -48,13 +48,13 @@ Tab titles follow `CLAP | Page name`. Connexion and inscription are two pages th
 
 Unslop audit: decorative hero, repeated slogans, redundant sidebar and colour-coded result tiles displaced the map. Replace them with a compact command row, one view switch, a map canvas and neutral result rows. Keep the CLAP brand and the semantic accents; preserve all existing data and add-box behavior.
 
-Direction: a neighbourhood atlas, calm and practical. The map is the visual content. The logo appears in the app header; mint points and a peach selection mark distinguish map states. The table uses 72px rows, sticky headings, column sorting and the same search as the map. No marketing copy or decorative panels.
+Direction: a neighbourhood atlas, calm and practical. The map is the visual content. The logo appears in the app header; mint points and a peach selection mark distinguish map states. Boîtes, Livres and Favoris share one structure (title and count, toolbar, card grid, states). The header search is the only text search; it opens `/boites?q=` and `/livres?q=`, shown as a removable chip. No marketing copy or decorative panels.
 
 Map uses OpenFreeMap Positron in light mode and Dark in dark mode. On mobile, commands wrap above the map, results sit at the bottom, and the table scrolls horizontally.
 
 ### Chargement
 
-Le tableau présente 25, 50 ou 100 lignes avec tri et pagination serveur. Retrait de la colonne Source. Les skeletons utilisent les placeholders Skeleton UI avec une pulsation légère, désactivée par `prefers-reduced-motion`. Les chargements sont annoncés aux lecteurs d’écran. Les erreurs ont une action Réessayer. La carte conserve ses points précédents pendant une mise à jour et groupe les points proches dans une couche GeoJSON. Les limites d'une vue très étendue sont affichées explicitement.
+La page Boîtes charge 25 cartes à la fois (« Voir plus »), avec tri serveur. Les skeletons utilisent les placeholders Skeleton UI avec une pulsation légère, désactivée par `prefers-reduced-motion`. Les chargements sont annoncés aux lecteurs d’écran. Les erreurs ont une action Réessayer. La carte conserve ses points précédents pendant une mise à jour et groupe les points proches dans une couche GeoJSON. Les limites d'une vue très étendue sont affichées explicitement.
 
 ### Skeleton UI
 

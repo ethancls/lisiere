@@ -82,26 +82,17 @@ p{line-height:1.7}
 .success{color:var(--positive);background:var(--surface-raised)}
 .primary svg,.btn svg,.icon svg{transition:color 160ms ease}
 
-/* Listes de choix portail (PageSizeSelect ; remplacé par le kit Select en L11) */
-.choice-list{z-index:70;min-width:96px;max-height:min(280px,var(--bits-select-content-available-height,280px));padding:4px;overflow:auto;overscroll-behavior:contain;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:var(--panel-radius);box-shadow:var(--popover-shadow);outline:none}
-.choice-item{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:40px;padding:8px 12px;border-radius:var(--control-radius);font-size:13px;line-height:20px;cursor:pointer;outline:none;transition:color 160ms ease,background-color 160ms ease}
-.choice-item[data-selected]{color:var(--accent)}
-.choice-item[data-highlighted]{background:var(--surface-raised)}
-
 /* Champs bruts des formulaires non encore passés au kit */
 label{display:block;font-size:12px;font-weight:500}
 input,textarea{display:block;width:100%;border:1px solid var(--field-border);background:var(--field);color:var(--text);padding:12px;border-radius:var(--control-radius)}
 input:focus,textarea:focus{border-color:var(--accent)}
 textarea{resize:vertical;min-height:70px}
-:root[data-theme=light] input,:root[data-theme=light] textarea{color:var(--text);background:var(--field);border-color:var(--field-border)}
 
 /* Espacements préservés après le retrait des marges globales label/input.
    Règles provisoires : les lots de la vague 2 adoptent le kit et les retirent. */
 .map-filters label input.input{margin-top:8px}
 .nearby .radius{margin:16px 0}
 .nearby .radius input.input{margin-top:8px}
-.box-books .field label{margin:16px 0}
-.book-search label{margin:16px 0}
 
 /* Formulaires de compte (auth) */
 .auth-card{min-width:0}
@@ -155,6 +146,29 @@ textarea{resize:vertical;min-height:70px}
  .auth-card .switch button{padding:10px 12px;font-size:12px}
  .auth-card .password-toggle{width:42px;height:42px}
 }
+
+/* Pages de liste : Boîtes, Livres, Favoris */
+.list-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:16px}
+.list-toolbar>.list-action{margin-left:auto}
+.filter-chips{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.tile-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.tile{display:flex;flex-direction:column;justify-content:space-between;gap:12px;min-width:0;padding:16px;border:1px solid var(--border);border-radius:var(--panel-radius);background:var(--surface)}
+.tile.skeleton{min-height:140px;padding:0;justify-content:center}
+.tile-main{display:flex;gap:16px;min-width:0}
+.tile-text{display:flex;flex-direction:column;gap:4px;min-width:0}
+.tile-title{font-size:14px;font-weight:500;line-height:1.5;color:var(--text);overflow-wrap:anywhere}
+.tile-line{font-size:13px;line-height:1.5;color:var(--text-secondary);overflow-wrap:anywhere}
+.tile-meta{font-size:12px;line-height:1.5;color:var(--muted);overflow-wrap:anywhere}
+.tile-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px}
+.tile-actions>.tile-primary{display:flex;flex:1;min-width:0}
+.tile-primary>.kit-button{flex:1;min-width:0;padding-inline:8px}
+.list-state{display:flex;flex-direction:column;align-items:center;gap:16px;padding:48px 16px;font-size:13px;color:var(--text-secondary);text-align:center}
+.list-state p{margin:0}
+.list-more{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:12px;padding:24px 16px 8px;font-size:13px;color:var(--text-secondary)}
+.list-count{margin:8px 0 0;font-size:12px;color:var(--muted);text-align:center;font-variant-numeric:tabular-nums}
+@media(max-width:1439px){.tile-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:1023px){.tile-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.tile-grid{grid-template-columns:minmax(0,1fr)}}
 
 /* Mouvement réduit */
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}

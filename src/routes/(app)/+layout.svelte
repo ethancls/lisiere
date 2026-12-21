@@ -12,7 +12,7 @@
 </script>
 <div class="shell">
  {#if !data.user}<div class="visitor-announce" role="note"><p><strong>Mode visiteur.</strong> <span class="long">Créez un compte ou connectez-vous pour ajouter une boîte.</span><span class="short">Compte requis pour ajouter une boîte.</span></p></div>{/if}
- <AppHeader user={data.user}/>
+ <AppHeader user={data.user} unread={data.user?unread:0}/>
  <MainNav signedIn={!!data.user} {unread}/>
  <div class="shell-content">{@render children()}</div>
  <Toast/>

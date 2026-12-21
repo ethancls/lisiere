@@ -21,7 +21,7 @@ La base `marine`, schéma `bdd_clap`, contient les boîtes, communes, départeme
 - Ajout dans `boites` : adresse (120 caractères), commune existante, point GPS, référence facultative (50 caractères, unique si renseignée). L'identifiant est généré par PostgreSQL. La géométrie est convertie vers EPSG:2154 lors de l'insertion.
 - Le formulaire ne propose ni nom ni description libres : ces colonnes n'existent pas dans `boites`.
 - Les communes sont sélectionnées parmi celles déjà présentes ; les tables de livres, de mouvements et les communes ne sont pas modifiées par l'ajout.
-- La liste de la carte suit la zone visible et la recherche ; le tableau charge les résultats par pages de 25, 50 ou 100 lignes.
+- La liste de la carte suit la zone visible et la recherche ; la page Boîtes charge les résultats par groupes de 25.
 
 ## Comptes
 
@@ -62,7 +62,7 @@ Les déclarations Drizzle sont dans `src/lib/server/postgres/schema.ts`. Toute �
 
 ## Interface
 
-Le système visuel est documenté dans `docs/design-system.md`, avec les retouches guidées par [unslop, Damir Sokolovsky](https://github.com/heydamir/unslop) (CC BY 4.0). Thèmes clair/sombre, logo aux quatre livres fourni par Marine, carte bord à bord et tableau triable.
+Le système visuel est documenté dans `docs/design-system.md`, avec les retouches guidées par [unslop, Damir Sokolovsky](https://github.com/heydamir/unslop) (CC BY 4.0). Thèmes clair/sombre, logo aux quatre livres fourni par Marine, carte bord à bord et listes en cartes.
 
 ### Chemins
 
@@ -78,7 +78,7 @@ L’onglet « Qui sommes nous » affiche le contenu de `src/lib/content/about.ts
 
 Le layout `(app)` renvoie uniquement le profil connecté et le nombre de notifications non lues. Les boîtes viennent de `/api/boxes` : `mode=table` (pagination, tri et recherche serveur) ou `mode=map`. Sans filtres, la carte utilise ses bornes (`west`, `east`, `south`, `north`) et l’index GiST existant sur `geom` pour les vues locales. Le compte et les résultats partagent un snapshot PostgreSQL en lecture seule. Les paramètres sont validés ; les lectures de boîtes, communes et livres sont ouvertes aux visiteurs, les écritures exigent une session.
 
-Les filtres de la carte se cumulent : commune, département, présence de livres, titre et genre. La carte cadre les résultats dans tout le catalogue, y compris hors de la zone initiale. Jusqu’à 1 000 boîtes sont affichées dans la liste et sur la carte ; le nombre total de correspondances reste indiqué. Le titre et le genre sont des fragments de texte (casse ignorée, accents conservés) et doivent correspondre au même exemplaire actuellement rattaché à la boîte par `livre_position`. Réinitialiser rétablit l’exploration par cadrage. Le tableau garde sa recherche de boîtes indépendante.
+Les filtres de la carte se cumulent : commune, département, présence de livres, titre et genre. La carte cadre les résultats dans tout le catalogue, y compris hors de la zone initiale. Jusqu’à 1 000 boîtes sont affichées dans la liste et sur la carte ; le nombre total de correspondances reste indiqué. Le titre et le genre sont des fragments de texte (casse ignorée, accents conservés) et doivent correspondre au même exemplaire actuellement rattaché à la boîte par `livre_position`. Réinitialiser rétablit l’exploration par cadrage. La page Boîtes se filtre avec la recherche du header (`/boites?q=`).
 
 La recherche et les mouvements sont temporisés de 200 ms ; les requêtes dépassées sont annulées côté navigateur. Les erreurs proposent un nouvel essai. Les chargements affichent des placeholders Skeleton UI adaptés aux listes, tableaux, compteurs, communes et carte, avec respect de la réduction des animations. La carte importe MapLibre à la demande et utilise une source GeoJSON avec clusters, sans créer de marqueur HTML par boîte. La position est conservée entre les vues. Une zone très étendue est plafonnée à 1 000 points, avec une mention invitant à zoomer ; la liste rend au maximum 100 lieux.
 
