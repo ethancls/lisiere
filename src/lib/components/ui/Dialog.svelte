@@ -49,6 +49,7 @@
  .dialog-footer{display:flex;align-items:center;justify-content:flex-end;gap:12px;padding:16px 24px;border-top:1px solid var(--border);background:var(--surface)}
  @media(max-width:700px){
   :global(.kit-dialog-shell){width:100%;height:100svh;max-height:none;border:0;border-radius:0}
+  :global(.kit-dialog-close){width:var(--control-h-lg);height:var(--control-h-lg)}
   .dialog-header{padding:20px}.dialog-body{padding:20px}.dialog-footer{padding:16px 20px}
  }
 </style>

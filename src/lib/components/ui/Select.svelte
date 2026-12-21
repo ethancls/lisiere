@@ -61,5 +61,5 @@
  :global(.kit-select-item:focus-visible){outline:var(--focus-ring);outline-offset:2px}
  :global(.kit-select-item[data-disabled]){opacity:.5;cursor:not-allowed}
  :global(.kit-select-check){display:grid;place-items:center;width:16px;height:16px;color:var(--accent)}
- @media(max-width:700px){:global(.kit-select-trigger){height:var(--control-h-lg)}}
+ @media(max-width:700px){:global(.kit-select-trigger){height:var(--control-h-lg);font-size:16px}}
 </style>

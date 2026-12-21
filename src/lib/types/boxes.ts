@@ -26,6 +26,14 @@ export function countBoxFilters(filters:BoxFilters){
  return Number(filters.commune!==null)+Number(filters.department!==null)+Number(filters.books!=='all')+
   Number(!!filters.street.trim())+Number(!!filters.title.trim())+Number(!!filters.genre.trim())+Number(filters.nearby!==null);
 }
+const plain=(text:string)=>text.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+
+export function streetOf(box:Box){
+ const match=box.address.match(/[,\s]*\b(\d{5})\s+(.+)$/);
+ if(match&&(match[1]===box.postalCode||plain(match[2])===plain(box.city)))return box.address.slice(0,match.index).trim()||box.address;
+ return box.address;
+}
+
 export function formatDistance(meters:number){
  return meters<1000?`${meters} m`:`${(meters/1000).toLocaleString('fr-FR',{maximumFractionDigits:1})} km`;
 }

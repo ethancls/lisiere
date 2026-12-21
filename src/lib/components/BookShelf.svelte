@@ -5,7 +5,7 @@
  import MapPin from 'phosphor-svelte/lib/MapPinIcon';
  import Trash from 'phosphor-svelte/lib/TrashIcon';
  import BookCover from '#lib/components/ui/BookCover.svelte';
- import {Button, Chip, Combobox, Dialog, Select, TextInput} from '#lib/components/ui';
+ import {Button, Chip, Combobox, Dialog, IconButton, Select, TextInput} from '#lib/components/ui';
  import LoadingSkeleton from '#lib/components/LoadingSkeleton.svelte';
  import FavoriteButton from '#lib/components/FavoriteButton.svelte';
  import {bookGenres, bookSorts, isBookGenre, maxBookSearchLength, type BookCopy, type BookCopyPage, type BookSort} from '#lib/types/books.ts';
@@ -245,8 +245,8 @@
      </div>
      <div class="book-actions">
       <Button href={`/carte?boite=${book.boxId}`} aria-label={`Voir sur la carte : ${book.title}, ${boxName(book)}`}><MapPin size={18}/>Voir sur la carte</Button>
-      {#if canFavorite && book.reference}<FavoriteButton type="livre" cible={book.reference} title={book.title} author={book.author} initial={book.favorite} label={book.title}/>{/if}
-      {#if book.mine}<Button variant="danger" onclick={() => askDelete(book)} aria-label={`Supprimer ${book.title}`}><Trash size={18}/>Supprimer</Button>{/if}
+      {#if canFavorite && book.reference}<FavoriteButton variant="icon" type="livre" cible={book.reference} title={book.title} author={book.author} initial={book.favorite} label={book.title}/>{/if}
+      {#if book.mine}<IconButton variant="danger" onclick={() => askDelete(book)} aria-label={`Supprimer ${book.title}`} title="Supprimer"><Trash size={18}/></IconButton>{/if}
      </div>
     </li>
    {/each}
@@ -295,7 +295,8 @@
  .book-meta{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
  .book-box{margin-top:4px;font-size:12px;line-height:1.5;color:var(--text-secondary);overflow-wrap:anywhere}
  .book-box a{display:inline-flex;align-items:center;min-height:40px;color:var(--accent);text-decoration:underline;text-underline-offset:3px}
- .book-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+ .book-actions{display:flex;align-items:center;gap:8px}
+ .book-actions>:global(.kit-button:first-child){flex:1;min-width:0;padding:0 8px}
  .book-actions :global(.favorite-control){margin:0}
  .book-state{display:flex;flex-direction:column;align-items:center;gap:16px;padding:48px 16px;font-size:13px;color:var(--text-secondary);text-align:center}
  .book-state p{margin:0}

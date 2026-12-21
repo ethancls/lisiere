@@ -26,7 +26,7 @@
   {:else if error}<div class="empty-results" role="alert"><p>{error}</p><Button onclick={onRetry}>Réessayer</Button></div>
   {:else}
    {#each boxes as b (b.id)}
-    <button class="result-row" class:chosen={selectedId===b.id} aria-pressed={selectedId===b.id} onclick={()=>onSelect(b)}>
+    <button class="result-row" data-box={b.id} class:chosen={selectedId===b.id} aria-pressed={selectedId===b.id} onclick={()=>onSelect(b)}>
      <span class="result-pin"><MapPin size={19}/></span>
      <span class="result-text"><strong>{b.name}</strong><span>{b.address} · {b.city}</span>{#if b.distance!=null}<span class="result-distance">À {formatDistance(b.distance)}</span>{/if}</span>
      <ArrowUpRight size={15}/>

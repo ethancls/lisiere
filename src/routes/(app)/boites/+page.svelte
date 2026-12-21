@@ -10,8 +10,6 @@
  import MagnifyingGlass from 'phosphor-svelte/lib/MagnifyingGlassIcon';
  import X from 'phosphor-svelte/lib/XIcon';
  import type {BoxPage} from '#lib/types/boxes.ts';
- let {data}=$props();
-
  const sizes=[25,50,100],sortParam:Record<BoxSort,string>={name:'nom',address:'adresse',city:'commune'};
  const sortFromParam=Object.fromEntries(Object.entries(sortParam).map(([key,value])=>[value,key])) as Record<string,BoxSort>;
  const number=new Intl.NumberFormat('fr-FR');
@@ -74,11 +72,10 @@
  });
  const first=$derived((result.page-1)*result.pageSize+1);
  const range=$derived(result.total===0?'0 résultat':`${number.format(first)}–${number.format(Math.min(result.page*result.pageSize,result.total))} sur ${number.format(result.total)}`);
- const tabs=$derived([{label:'Carte',path:'/carte'},{label:'Boîtes',path:'/boites'},{label:'Livres',path:'/livres'},...(data.user?[{label:'Favoris',path:'/favoris'}]:[]),{label:'Qui sommes nous',path:'/informations'}]);
 </script>
 <svelte:head><title>CLAP | Boîtes</title></svelte:head>
 <main class="boxes-page">
- <div class="toolbar"><div class="context"><h1>Boîtes à livres</h1><span>{#if loadError&&result.items.length===0}Résultats indisponibles{:else if loading&&result.items.length===0}Chargement…{:else}{number.format(result.total)} boîte{result.total>1?'s':''}{#if q} correspondante{result.total>1?'s':''}{/if}{/if}</span></div><nav class="view-control" aria-label="Navigation principale">{#each tabs as tab}<a href={explorer.href(tab.path)} aria-current={tab.path==='/boites'?'page':undefined} class:chosen={tab.path==='/boites'}>{tab.label}</a>{/each}</nav></div>
+ <div class="page-head"><h1>Boîtes</h1><span>{#if loadError&&result.items.length===0}Résultats indisponibles{:else if loading&&result.items.length===0}Chargement…{:else}{number.format(result.total)} boîte{result.total>1?'s':''}{#if q} correspondante{result.total>1?'s':''}{/if}{/if}</span></div>
  <div class="content">
   <div class="controls" role="search">
    <div class="search-field"><MagnifyingGlass size={18}/><TextInput type="search" aria-label="Rechercher une boîte" placeholder="Nom, adresse ou commune" maxlength={120} autocomplete="off" bind:value={draft} oninput={onInput}/>{#if draft}<button type="button" class="clear" aria-label="Effacer la recherche" onclick={clear}><X size={16}/></button>{/if}</div>
@@ -93,10 +90,9 @@
  </div>
 </main>
 <style>
- .boxes-page{height:100svh;min-height:520px;display:flex;flex-direction:column;background:var(--page);color:var(--text);overflow:hidden}
- .toolbar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px;padding:8px 24px 20px}
- .context{display:flex;align-items:baseline;gap:16px;min-width:0}.context h1{font-size:20px;font-weight:500;letter-spacing:-.4px;margin:0}.context>span{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
- .view-control{display:flex;align-items:center;gap:32px;justify-self:center}.view-control a{display:inline-flex;align-items:center;justify-content:center;min-width:88px;min-height:44px;padding:8px 4px;border-radius:4px;font-size:13px;font-weight:500;line-height:20px;color:var(--accent);text-decoration:none;text-underline-offset:8px}:root[data-theme=light] .view-control a{color:#1d2330}.view-control a.chosen{text-decoration:underline;text-decoration-thickness:2px}:root[data-theme=light] .view-control a.chosen{text-decoration-color:#baddea;text-decoration-thickness:3px}.view-control a:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+ .boxes-page{flex:1;min-height:420px;display:flex;flex-direction:column;background:var(--page);color:var(--text);overflow:hidden}
+ .page-head{display:flex;align-items:baseline;gap:12px;flex-shrink:0;padding:16px 24px 12px}
+ .page-head h1{margin:0;font-size:20px;font-weight:500;letter-spacing:-.4px}.page-head span{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
  .content{flex:1;min-height:0;display:flex;flex-direction:column;border-top:1px solid var(--border);background:var(--surface)}
  .controls{display:flex;align-items:center;gap:12px;padding:16px 24px;border-bottom:1px solid var(--border)}
  .search-field{position:relative;flex:1;max-width:480px;min-width:0}.search-field>:global(svg){position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none;z-index:1}.search-field :global(.kit-input){padding-left:40px;padding-right:44px}
@@ -106,14 +102,10 @@
  .pagination{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 24px;border-top:1px solid var(--border);font-size:12px;color:var(--text-secondary);font-variant-numeric:tabular-nums}
  .page-size,.page-nav{display:flex;align-items:center;gap:12px}.page-range{white-space:nowrap}.page-nav>span{min-width:48px;text-align:center}
  .page-nav button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 12px;border:1px solid var(--border);border-radius:var(--control-radius);background:transparent;font:inherit;font-size:12px;color:var(--text-secondary);cursor:pointer}.page-nav button:hover:not(:disabled) :global(svg){color:var(--accent)}.page-nav button:disabled{cursor:default;opacity:.4}.page-nav button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
- :root[data-theme=light] .toolbar,:root[data-theme=light] .boxes-page :global(.app-header){background:#f6ead4}
- @media(max-width:1000px){.toolbar{padding-left:16px;padding-right:16px}}
  @media(max-width:767px){.sort-select{display:block;flex-shrink:0}.sort-select :global(.kit-select-trigger){min-width:0;width:100%}}
  @media(max-width:700px){
-  .toolbar{grid-template-columns:1fr;justify-items:center;padding:0 12px 12px}.context{flex-direction:column;align-items:center;text-align:center;gap:4px}.context h1{font-size:16px}.context>span{font-size:11px}
-  .view-control a{padding:8px 10px}
+  .page-head{padding:12px 12px 8px}
   .controls{flex-direction:column;align-items:stretch;padding:12px}.search-field{max-width:none}.sort-select :global(.kit-select-trigger){width:100%}
   .pagination{flex-wrap:wrap;padding:12px;gap:12px}.page-nav{width:100%;justify-content:space-between}.page-nav button{min-height:44px;flex:1;max-width:140px}.page-range{margin-left:auto}
  }
- @media(max-width:380px){.view-control{width:100%;gap:8px}.view-control a{min-width:0;flex:1 1 0;white-space:normal;padding:8px 4px}.toolbar{gap:12px}}
 </style>

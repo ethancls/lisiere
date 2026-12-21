@@ -22,5 +22,5 @@
  .toast-action:focus-visible,.toast-close:focus-visible{outline:var(--focus-ring);outline-offset:2px}
  .toast-close{display:grid;place-items:center;flex-shrink:0;width:40px;height:40px;padding:0;border:0;border-radius:var(--control-radius);background:transparent;color:var(--muted);cursor:pointer}
  .toast-close:hover{background:var(--surface);color:var(--text)}
- @media(max-width:700px){.toast{width:100%}.toast-close{width:44px;height:44px}.toast-action{min-height:44px}}
+ @media(max-width:700px){.toast-region{bottom:calc(72px + env(safe-area-inset-bottom,0px))}.toast{width:100%}.toast-close{width:44px;height:44px}.toast-action{min-height:44px}}
 </style>

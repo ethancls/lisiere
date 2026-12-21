@@ -2,6 +2,7 @@
  import {onMount} from 'svelte';
  import AppHeader from '#lib/components/AppHeader.svelte';
  import MainNav from '#lib/components/MainNav.svelte';
+ import {Toast} from '#lib/components/ui';
  import {explorer} from '#lib/explorer.svelte.ts';
  let {data,children}=$props();
  const unread=$derived(explorer.unread??data.unread);
@@ -14,6 +15,7 @@
  <AppHeader user={data.user}/>
  <MainNav signedIn={!!data.user} {unread}/>
  <div class="shell-content">{@render children()}</div>
+ <Toast/>
 </div>
 <style>
  .shell{height:100svh;min-height:520px;display:flex;flex-direction:column;background:var(--page);color:var(--text)}
@@ -28,4 +30,5 @@
   .visitor-announce .long{display:none}
   .visitor-announce .short{display:inline}
  }
+ @media(max-width:360px){.visitor-announce{padding:0 4px;font-size:11px}}
 </style>

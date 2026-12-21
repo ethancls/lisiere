@@ -5,14 +5,19 @@
  import BoxBooks from '#lib/components/BoxBooks.svelte';
  import FavoriteButton from '#lib/components/FavoriteButton.svelte';
  import {Button,IconButton} from '#lib/components/ui';
- import {formatDistance,type Box} from '#lib/types/boxes.ts';
+ import {formatDistance,streetOf,type Box} from '#lib/types/boxes.ts';
 
  let {box,signedIn,compact=false,onClose,onRecenter,onDeposited}:{box:Box;signedIn:boolean;compact?:boolean;onClose:()=>void;onRecenter:()=>void;onDeposited:()=>void}=$props();
- const plain=(text:string)=>text.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
- const street=$derived.by(()=>{
-  const match=box.address.match(/[,\s]*\b(\d{5})\s+(.+)$/);
-  if(match&&(match[1]===box.postalCode||plain(match[2])===plain(box.city)))return box.address.slice(0,match.index).trim()||box.address;
-  return box.address;
+ const street=$derived(streetOf(box));
+ $effect(()=>{
+  const onKey=(event:KeyboardEvent)=>{
+   if(event.key!=='Escape'||event.defaultPrevented)return;
+   if((event.target as HTMLElement).closest?.('input,textarea,select,[role=combobox]'))return;
+   if([...document.querySelectorAll('[role=dialog],[role=alertdialog],[role=menu],.kit-select-content,.kit-combobox-content')].some(layer=>layer.checkVisibility({visibilityProperty:true})))return;
+   onClose();
+  };
+  window.addEventListener('keydown',onKey,true);
+  return()=>window.removeEventListener('keydown',onKey,true);
  });
  const itinerary=$derived('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(box.latitude+','+box.longitude));
 </script>

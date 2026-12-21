@@ -14,11 +14,11 @@
  let result=$state<Suggestion|null>(null),loading=$state(false),lookupFailed=$state(false);
  const valid=$derived(!!address.trim()&&!!result?.commune&&!!position&&!loading);
  function setPosition(value:Coordinates){position=value;latitude=String(value.latitude);longitude=String(value.longitude);}
- function updateCoordinates(){position=parseCoordinates(latitude,longitude);}
+ function updateCoordinates(){position=parseCoordinates(String(latitude??''),String(longitude??''));}
  function reset(){addressEdited=false;address='';reference='';position=null;latitude='';longitude='';error='';}
  $effect(()=>{
   if(!open)return;
-  void tick().then(()=>{if(!matchMedia('(max-width:700px)').matches)document.getElementById('box-address')?.focus();});
+  void tick().then(()=>{document.getElementById('box-address')?.focus();});
  });
  $effect(()=>{
   const point=position;
@@ -55,7 +55,7 @@
   }catch{error='L’enregistrement n’a pas abouti. Vérifiez votre connexion et réessayez.';}finally{pending=false;}
  }
 </script>
-<Button variant="primary" aria-label="Ajouter une boîte" onclick={()=>open=true}><Plus size={18}/><span class="trigger-long">Ajouter une </span><span class="trigger-short">boîte</span></Button>
+<Button variant="primary" aria-label="Ajouter une boîte" onclick={()=>open=true}><Plus size={18}/><span><span class="trigger-long">Ajouter une</span> <span class="trigger-short">boîte</span></span></Button>
 <Dialog bind:open title="Ajouter une boîte" description="Placez le repère et indiquez l’adresse." closeOnEscape={!pending} closeOnInteractOutside={false} onOpenChange={next=>{if(!next)error='';}}>
  <form id="add-box-form" class="add-box-body" onsubmit={submit} aria-busy={pending}>
   <div class="box-fields">
@@ -95,7 +95,7 @@
 </Dialog>
 <style>
  .trigger-short{text-transform:capitalize}
- :global(.kit-dialog-shell:has(.add-box-body)){width:min(960px,calc(100% - 32px))}
+ @media(min-width:701px){:global(.kit-dialog-shell:has(.add-box-body)){width:min(960px,calc(100% - 32px))}}
  .add-box-body{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:24px}
  .box-fields{display:grid;gap:16px;align-content:start;min-width:0}
  .box-map{min-width:0;min-height:360px}
@@ -111,5 +111,5 @@
  @media(min-width:481px){.trigger-short{text-transform:none}}
  @media(max-width:480px){.trigger-long{display:none}}
  @media(max-width:360px){.trigger-short{display:none}}
- @media(max-width:700px){.add-box-body{display:flex;flex-direction:column;gap:20px}.box-map{order:-1;min-height:280px}.foot-actions{justify-content:space-between}.foot-actions :global(.kit-button[data-variant='primary']){flex:1}}
+ @media(max-width:700px){.add-box-body{display:flex;flex-direction:column;gap:20px}.box-map{order:-1;min-height:280px}.foot-actions{justify-content:space-between}.foot-actions :global(.kit-button[data-variant='primary']){flex:1}.manual-coordinates summary{min-height:var(--control-h-lg)}}
 </style>

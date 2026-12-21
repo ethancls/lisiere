@@ -1,6 +1,6 @@
 <script lang="ts">
  import LoadingSkeleton from '#lib/components/LoadingSkeleton.svelte';
- import {onMount,untrack} from 'svelte';
+ import {onMount,tick,untrack} from 'svelte';
  import {page as route} from '$app/state';import {goto} from '$app/navigation';
  import {explorer,filtersFromUrl,filtersToParams} from '#lib/explorer.svelte.ts';
   import Map from '#lib/components/Map.svelte';import AddBox from '#lib/components/AddBox.svelte';import BookShelf from '#lib/components/BookShelf.svelte';import AboutPanel from '#lib/components/AboutPanel.svelte';
@@ -26,7 +26,6 @@
  $effect(()=>{const incoming=route.url.search.replace(/^\?/,'');untrack(()=>{if(view==='map'&&incoming!==urlSearch)urlSearch=incoming;});});
  $effect(()=>{explorer.remember(route.url.pathname,view==='map'?urlSearch:route.url.search);});
  const filters=$derived(explorer.filters);let appliedKey=$state(''),fitRequest=$state(0),depositNotice=$state('');
- const addedBoxId=$derived(explorer.added);
  let lastFitKey='',depositedBoxId:string|null=null;
  const filtered=$derived(countBoxFilters(filters)>0);
  const filterKey=$derived.by(()=>{
@@ -55,7 +54,12 @@
   explorer.selectedBox=box;focusRequest++;if(snap==='peek'||snap==='full')snap='half';
   if(view==='map')changeSearch({boite:box.id.replace(/^pg:/,'')});
  }
- function closeSelected(){snap='half';explorer.selectedBox=null;if(view==='map')changeSearch({boite:null});}
+ async function closeSelected(){
+  const id=explorer.selectedBox?.id;
+  snap='half';explorer.selectedBox=null;if(view==='map')changeSearch({boite:null});
+  await tick();
+  if(document.activeElement===document.body)resultsPanel?.querySelector<HTMLElement>(`[data-box="${id}"]`)?.focus();
+ }
  function changeSearch(changes:Record<string,string|null>){
   const params=new URLSearchParams(urlSearch);
   for(const [key,value] of Object.entries(changes)){if(value===null||value==='')params.delete(key);else params.set(key,value);}
@@ -130,8 +134,6 @@
 <svelte:head><title>CLAP | {title}</title></svelte:head>
 <main class="home">
 <h1 class="sr-only">{title}</h1>
- {#if current&&addedBoxId===current.id}<div class="home-success" role="status">Boîte ajoutée.</div>{/if}
-
  {#if view==='map'&&depositNotice&&!current}<div class="home-success" role="status">{depositNotice}</div>{/if}
  <div class="home-content" class:table-view={view==='table'}>
  {#if view==='map'}
