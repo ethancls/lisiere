@@ -20,7 +20,8 @@ const searchResponse = z.object({
   author_name: z.array(z.string()).optional(),
   first_publish_year: z.number().int().optional(),
   isbn: z.array(z.string()).optional(),
-  key: z.string().optional()
+  key: z.string().optional(),
+  cover_i: z.number().optional()
  }))
 });
 
@@ -85,7 +86,7 @@ export function openLibraryProvider(request: typeof globalThis.fetch = globalThi
   async searchTitle(query) {
    const payload = await get('/search.json', {
     title: query,
-    fields: 'key,title,author_name,first_publish_year,isbn',
+    fields: 'key,title,author_name,first_publish_year,isbn,cover_i',
     limit: '6'
    });
    const parsed = searchResponse.safeParse(payload);
@@ -99,7 +100,8 @@ export function openLibraryProvider(request: typeof globalThis.fetch = globalThi
      year: plausibleYear(doc.first_publish_year),
      isbn: doc.isbn?.find(value => /^97[89]\d{10}$/.test(value)) ?? null,
      genre: null,
-     workKey: doc.key && bookWorkKeyPattern.test(doc.key) ? doc.key : null
+     workKey: doc.key && bookWorkKeyPattern.test(doc.key) ? doc.key : null,
+     ...(typeof doc.cover_i === 'number' && Number.isSafeInteger(doc.cover_i) && doc.cover_i > 0 ? {coverId: doc.cover_i} : {})
     }] : [];
    });
   }
