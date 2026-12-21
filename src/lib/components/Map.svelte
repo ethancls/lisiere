@@ -31,10 +31,11 @@
      onBounds?.({west:world?-180:wrap(b.getWest()),east:world?180:wrap(b.getEast()),south:Math.max(-85.051128,b.getSouth()),north:Math.min(85.051128,b.getNorth())});
     };
     instance.on('moveend',publish);instance.on('style.load',()=>{
+     const boxStroke=document.documentElement.dataset.theme==='light'?'#50426C':'#8271A0';
      instance.addSource('boxes',{type:'geojson',data:geojson(),cluster:true,clusterRadius:42,clusterMaxZoom:13});
-     instance.addLayer({id:'box-clusters',type:'circle',source:'boxes',filter:['has','point_count'],paint:{'circle-color':'#9CD9C8','circle-radius':['step',['get','point_count'],16,100,21],'circle-stroke-width':1.5,'circle-stroke-color':'#182929'}});
+     instance.addLayer({id:'box-clusters',type:'circle',source:'boxes',filter:['has','point_count'],paint:{'circle-color':'#ccd5ed','circle-radius':['step',['get','point_count'],16,100,21],'circle-stroke-width':1.5,'circle-stroke-color':boxStroke}});
      instance.addLayer({id:'box-cluster-count',type:'symbol',source:'boxes',filter:['has','point_count'],layout:{'text-field':['get','point_count_abbreviated'],'text-font':['Noto Sans Regular'],'text-size':12},paint:{'text-color':'#182929'}});
-     instance.addLayer({id:'box-points',type:'circle',source:'boxes',filter:['!', ['has','point_count']],paint:{'circle-color':'#9CD9C8','circle-radius':6,'circle-stroke-width':1.5,'circle-stroke-color':'#182929'}});
+     instance.addLayer({id:'box-points',type:'circle',source:'boxes',filter:['!', ['has','point_count']],paint:{'circle-color':'#ccd5ed','circle-radius':6,'circle-stroke-width':1.5,'circle-stroke-color':boxStroke}});
      ready=true;error='';
     });
     instance.on('click','box-clusters',async event=>{
