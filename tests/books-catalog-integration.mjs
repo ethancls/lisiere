@@ -7,12 +7,13 @@ const base = new URL(process.env.ORIGIN);
 const database = new URL(process.env.POSTGRES_URL);
 assert.equal(base.hostname, '127.0.0.1');
 assert.equal(database.hostname, '127.0.0.1');
-assert.equal(database.pathname, '/clap_books_test');
+assert.ok(database.pathname.startsWith('/clap_books_test'));
 
 const client = new pg.Client(postgresConfig(process.env));
 await client.connect();
 const listUrl = page => new URL('/api/books' + (page === undefined ? '' : '?page=' + encodeURIComponent(page)), base);
 const read = async (page, options) => fetch(listUrl(page), options);
+const query = (params, options) => fetch(new URL('/api/books?' + new URLSearchParams(params), base), options);
 const countRows = async () => (await client.query('SELECT count(*)::int AS n FROM bdd_clap.livre_position WHERE id_boite IS NOT NULL')).rows[0].n;
 
 try {
@@ -55,7 +56,7 @@ try {
  assert.equal(pair[0].genre, 'Roman');
  assert.equal(pair[0].publisher, 'Éditions Test');
  assert.ok(pair[0].commune && pair[0].postalCode, 'la commune et le code postal de la boîte sont fournis');
- assert.deepEqual(Object.keys(pair[0]).sort(), ['author', 'boxAddress', 'boxId', 'boxReference', 'commune', 'genre', 'id', 'postalCode', 'publisher', 'title']);
+ assert.deepEqual(Object.keys(pair[0]).sort(), ['author', 'boxAddress', 'boxId', 'boxReference', 'commune', 'favorite', 'genre', 'id', 'isbn', 'mine', 'postalCode', 'publisher', 'reference', 'title']);
 
  const second = await (await read(2)).json();
  const third = await (await read(3)).json();
@@ -84,8 +85,61 @@ try {
  assert.notEqual(write.status, 201);
  assert.ok([401, 404, 405].includes(write.status) || write.status >= 400, `écriture refusée (${write.status})`);
 
+ const special = await client.query(
+  `INSERT INTO bdd_clap.ouvrages (titre, auteur, genre) VALUES ($1, 'Zoé 100%_x', 'Poésie'), ($2, 'Autre', 'Roman') RETURNING id_ouvrage, titre`,
+  [`Pct ${suffix} 50% off`, `Pct ${suffix} 50X off`]);
+ const specialCopies = [];
+ for (const row of special.rows) {
+  const copy = await client.query('INSERT INTO bdd_clap.exemplaires (id_ouvrage) VALUES ($1) RETURNING id_exemplaire', [row.id_ouvrage]);
+  await client.query('INSERT INTO bdd_clap.livre_position (id_exemplaire, id_boite) VALUES ($1, $2)', [copy.rows[0].id_exemplaire, boxes[1]]);
+  specialCopies.push(copy.rows[0].id_exemplaire);
+ }
+ const titles = async params => (await (await query(params)).json()).items.map(item => item.title);
+ assert.deepEqual(await titles({q: `Pct ${suffix} 50%`}), [`Pct ${suffix} 50% off`], '% est littéral');
+ assert.deepEqual(await titles({q: `Pct ${suffix} 50_`}), [], '_ est littéral');
+ assert.deepEqual(await titles({q: '100%_x'}), [`Pct ${suffix} 50% off`], 'recherche par auteur');
+ assert.deepEqual(await titles({q: `pct ${suffix}`, genre: 'Poésie'}), [`Pct ${suffix} 50% off`], 'recherche et genre combinés');
+ assert.deepEqual(await titles({q: `pct ${suffix}`, tri: 'recents'}), [`Pct ${suffix} 50X off`, `Pct ${suffix} 50% off`], 'les plus récents d’abord');
+ assert.deepEqual(await titles({q: `pct ${suffix}`, tri: 'auteur'}), [`Pct ${suffix} 50X off`, `Pct ${suffix} 50% off`], 'tri par auteur');
+ const geo = (await client.query('SELECT b.id_commune, c.id_dept FROM bdd_clap.boites b JOIN bdd_clap.communes c USING (id_commune) WHERE b.id_boite = $1', [boxes[1]])).rows[0];
+ const byCommune = await (await query({commune: geo.id_commune})).json();
+ assert.ok(byCommune.items.length >= 2 && byCommune.total >= 2);
+ const communeName = (await client.query('SELECT nom_officiel FROM bdd_clap.communes WHERE id_commune = $1', [geo.id_commune])).rows[0].nom_officiel;
+ assert.ok(byCommune.items.every(item => item.commune === communeName), 'seules les boîtes de la commune');
+ const total = (await (await query({commune: geo.id_commune, q: `pct ${suffix}`, departement: geo.id_dept})).json());
+ assert.equal(total.total, 2, 'commune et département combinés, total cohérent');
+ assert.equal((await (await query({departement: 2147483647})).json()).total, 0);
+ for (const bad of [{genre: 'Inconnu'}, {tri: 'prix'}, {commune: 'x'}, {departement: '0'}, {commune: '1;2'}, {q: 'a'.repeat(101)}, {depots: '2'}]) {
+  assert.equal((await query(bad)).status, 400, JSON.stringify(bad) + ' doit être refusé');
+ }
+ for (const flag of [{depots: '1'}, {favoris: '1'}]) assert.equal((await query(flag)).status, 400, 'filtre de compte refusé sans session');
+ assert.equal((await query({depots: '0', favoris: ''})).status, 200);
+
+ const email = `lisi45-${suffix}@example.test`;
+ const signUp = await fetch(new URL('/api/auth/sign-up/email', base), {method: 'POST', headers: {'Content-Type': 'application/json', Origin: base.origin}, body: JSON.stringify({name: `LISI45 ${suffix}`, email, password: suffix})});
+ assert.equal(signUp.status, 200);
+ const cookie = signUp.headers.getSetCookie().map(value => value.split(';')[0]).join('; ');
+ const userId = Number((await signUp.json()).user.id);
+ await client.query(`INSERT INTO bdd_clap.mouvements (id_exemplaire, id_boite, id_uti, type) VALUES ($1, $2, $3, 'Depot')`, [specialCopies[0], boxes[1], userId]);
+ const mine = await (await query({depots: '1'}, {headers: {cookie}})).json();
+ assert.deepEqual(mine.items.map(item => item.title), [`Pct ${suffix} 50% off`]);
+ assert.equal(mine.items[0].mine, true);
+ assert.equal(mine.total, 1);
+ const all = await (await query({q: `pct ${suffix}`}, {headers: {cookie}})).json();
+ assert.deepEqual(all.items.map(item => item.mine).sort(), [false, true]);
+ assert.equal((await (await query({favoris: '1'}, {headers: {cookie}})).json()).total, 0);
+ assert.equal((await (await query({q: `pct ${suffix}`})).json()).items.every(item => item.mine === false), true, 'mine est faux pour un visiteur');
+ await client.query('DELETE FROM bdd_clap.mouvements WHERE id_uti = $1', [userId]);
+ await client.query('DELETE FROM bdd_clap.livre_position WHERE id_exemplaire = ANY($1)', [specialCopies]);
+ await client.query('DELETE FROM bdd_clap.exemplaires WHERE id_exemplaire = ANY($1)', [specialCopies]);
+ await client.query('DELETE FROM bdd_clap.ouvrages WHERE titre LIKE $1', [`Pct ${suffix}%`]);
+
  console.log('books catalog integration: OK');
 } finally {
+ await client.query("DELETE FROM bdd_clap.mouvements WHERE id_exemplaire IN (SELECT id_exemplaire FROM bdd_clap.exemplaires e JOIN bdd_clap.ouvrages o USING (id_ouvrage) WHERE o.titre LIKE 'Pct %')");
+ await client.query("DELETE FROM bdd_clap.livre_position WHERE id_exemplaire IN (SELECT id_exemplaire FROM bdd_clap.exemplaires e JOIN bdd_clap.ouvrages o USING (id_ouvrage) WHERE o.titre LIKE 'Pct %')");
+ await client.query("DELETE FROM bdd_clap.exemplaires WHERE id_ouvrage IN (SELECT id_ouvrage FROM bdd_clap.ouvrages WHERE titre LIKE 'Pct %')");
+ await client.query("DELETE FROM bdd_clap.ouvrages WHERE titre LIKE 'Pct %'");
  await client.query('DELETE FROM bdd_clap.livre_position WHERE id_exemplaire IN (SELECT id_exemplaire FROM bdd_clap.exemplaires WHERE id_ouvrage IN (SELECT id_ouvrage FROM bdd_clap.ouvrages WHERE titre LIKE $1 OR titre LIKE $2))', ['Le jardin %', 'Livre lot %']);
  await client.query('DELETE FROM bdd_clap.exemplaires WHERE id_ouvrage IN (SELECT id_ouvrage FROM bdd_clap.ouvrages WHERE titre LIKE $1 OR titre LIKE $2)', ['Le jardin %', 'Livre lot %']);
  await client.query('DELETE FROM bdd_clap.ouvrages WHERE titre LIKE $1 OR titre LIKE $2', ['Le jardin %', 'Livre lot %']);

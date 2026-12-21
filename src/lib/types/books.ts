@@ -29,9 +29,16 @@ export const bookFields = [
 
 export type BookInput = Omit<BoxBook, 'id' | 'favorite' | 'reference' | 'mine'> & {author: string; workKey: string | null};
 
+export const bookSorts = ['titre', 'recents', 'auteur'] as const;
+export type BookSort = typeof bookSorts[number];
+export const maxBookSearchLength = 100;
+export type BookCopyFilters = {q: string; genre: string; department: number | null; commune: number | null; sort: BookSort; mine: boolean; favorites: boolean};
+export const emptyBookCopyFilters: BookCopyFilters = {q: '', genre: '', department: null, commune: null, sort: 'titre', mine: false, favorites: false};
+
 export type BookCopy = {
  id: number;
  reference: string | null;
+ isbn: string | null;
  favorite: boolean;
  mine: boolean;
  title: string;
