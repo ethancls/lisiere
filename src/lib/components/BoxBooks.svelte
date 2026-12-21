@@ -1,7 +1,7 @@
 <script lang="ts">
  import type {BoxBook} from '#lib/types/books.ts';
  import BookCover from '#lib/components/ui/BookCover.svelte';
- import {Button,Dialog,IconButton,Toast,toast} from '#lib/components/ui';
+ import {Button,Dialog,IconButton,toast} from '#lib/components/ui';
  import AddBookDialog from '#lib/components/AddBookDialog.svelte';
  import Plus from 'phosphor-svelte/lib/PlusIcon';
  import Star from 'phosphor-svelte/lib/StarIcon';
@@ -128,14 +128,13 @@
  {/snippet}
 </Dialog>
 
-<Toast/>
-
 <style>
  .box-books{border-top:1px solid var(--border);margin-top:16px;padding-top:16px;font-size:13px;overflow-wrap:anywhere}
  .head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px}
  h3{font-size:14px;margin:0}
  .visitor-hint{margin:8px 0 0}
  .visitor-hint a{display:inline-flex;align-items:center;min-height:40px;color:var(--accent);text-decoration:underline}
+ @media(max-width:700px){.visitor-hint a{min-height:var(--control-h-lg)}}
  .list-error{color:var(--negative)}
  ul{padding:0;margin:8px 0 0;list-style:none}
  li{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)}

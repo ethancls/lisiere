@@ -50,4 +50,5 @@
  :global(.kit-sheet-close:focus-visible){outline:var(--focus-ring);outline-offset:2px}
  .sheet-body{flex:1;min-height:0;overflow:auto;padding:8px 20px 20px}
  .sheet-footer{display:flex;align-items:center;justify-content:flex-end;gap:12px;padding:12px 20px calc(16px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--border);background:var(--surface)}
+ @media(max-width:700px){:global(.kit-sheet-close){width:var(--control-h-lg);height:var(--control-h-lg)}}
 </style>

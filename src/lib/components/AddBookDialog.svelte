@@ -271,7 +271,7 @@
 </Dialog>
 
 <style>
- :global(.kit-dialog-shell:has(.add-book-body)){width:min(640px,calc(100% - 32px))}
+ @media(min-width:701px){:global(.kit-dialog-shell:has(.add-book-body)){width:min(640px,calc(100% - 32px))}}
  :global(.kit-select-content){z-index:100}
  .add-book-body{display:grid;gap:24px}
  .zone{display:grid;gap:16px;min-width:0;align-content:start}

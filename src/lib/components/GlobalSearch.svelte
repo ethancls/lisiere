@@ -31,7 +31,7 @@
  const optionId=(index:number)=>`${uid}-option-${index}`;
 
  onMount(()=>{
-  const media=matchMedia('(max-width:700px)');
+  const media=matchMedia('(max-width:1023px)');
   const sync=()=>{compact=media.matches;if(!compact)panel=false;};
   sync();media.addEventListener('change',sync);
   const shortcut=(event:KeyboardEvent)=>{
@@ -145,7 +145,7 @@
  .gs-field{display:flex;align-items:center;gap:4px;min-height:44px;padding:0 6px 0 12px;border:1px solid var(--field-border);border-radius:var(--control-radius);background:var(--field);color:var(--muted)}
  .gs-field:focus-within{outline:2px solid var(--accent);outline-offset:2px;border-color:var(--accent)}
  .gs-field :global(svg){flex:none}
- input{flex:1;align-self:stretch;min-width:0;width:auto;margin:0;padding:0;border:0;background:none;color:var(--text);font-size:14px;line-height:20px;outline:none;-webkit-appearance:none;appearance:none}
+ input{flex:1;align-self:stretch;min-width:0;width:auto;margin:-1px 0;padding:0;border:0;background:none;color:var(--text);font-size:14px;line-height:20px;outline:none;-webkit-appearance:none;appearance:none}
  input::placeholder{color:var(--muted);opacity:1}
  input::-webkit-search-cancel-button{display:none}
  kbd{display:grid;place-items:center;flex:none;width:22px;height:22px;margin-right:8px;border:1px solid var(--border);border-radius:4px;font:inherit;font-size:12px;color:var(--muted)}

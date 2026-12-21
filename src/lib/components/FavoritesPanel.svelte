@@ -3,7 +3,7 @@
  import {goto} from '$app/navigation';
  import {page} from '$app/state';
  import {pagedList} from '#lib/paged-list.svelte.ts';
- import {Segmented, Toast} from '#lib/components/ui';
+ import {Segmented} from '#lib/components/ui';
  import NotificationsList from '#lib/components/NotificationsList.svelte';
  import FavoriteBoxes from '#lib/components/FavoriteBoxes.svelte';
  import FavoriteBooks from '#lib/components/FavoriteBooks.svelte';
@@ -56,8 +56,7 @@
    <FavoriteBooks {books} bind:openFollow/>
   {/if}
  </div>
- <Toast/>
-</section>
+ </section>
 
 <style>
  .favorites-panel{position:absolute;inset:0;overflow:auto;padding:16px 16px 24px;background:var(--surface)}

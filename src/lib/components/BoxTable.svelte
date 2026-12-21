@@ -4,7 +4,7 @@
  import ArrowUp from 'phosphor-svelte/lib/ArrowUpIcon';
  import ArrowDown from 'phosphor-svelte/lib/ArrowDownIcon';
  import ArrowsDownUp from 'phosphor-svelte/lib/ArrowsDownUpIcon';
- import type {Box} from '#lib/types/boxes.ts';
+ import {streetOf,type Box} from '#lib/types/boxes.ts';
 
  export type BoxSort = 'name'|'address'|'city';
  interface Props {
@@ -49,8 +49,8 @@
     {:else}
      {#each items as box,i (box.id)}
       <tr>
-       <td><span class="row-number">{number.format(offset+i+1)}</span><strong>{box.name}</strong></td>
-       <td>{box.address}</td>
+       <td><div class="name-cell"><span class="row-number">{number.format(offset+i+1)}</span><strong>{box.name}</strong></div></td>
+       <td>{streetOf(box)}</td>
        <td>{place(box)}</td>
        <td class="action-col"><a class="map-link" href={href(box)} aria-label={'Voir '+box.name+' sur la carte'}><MapPin size={18}/><span>Voir sur la carte</span></a></td>
       </tr>
@@ -71,7 +71,7 @@
   {:else}
    {#each items as box (box.id)}
     <li class="box-card">
-     <div class="card-text"><strong>{box.name}</strong><span>{box.address}</span><span>{place(box)}</span></div>
+     <div class="card-text"><strong>{box.name}</strong><span>{streetOf(box)}</span><span>{place(box)}</span></div>
      <a class="map-link" href={href(box)} aria-label={'Voir '+box.name+' sur la carte'}><MapPin size={18}/><span>Voir sur la carte</span></a>
     </li>
    {/each}
@@ -89,7 +89,8 @@
  th button:hover :global(svg){color:var(--accent)}
  td{height:64px;padding:12px 20px;border-bottom:1px solid var(--border);font-size:13px;color:var(--text-secondary);overflow-wrap:anywhere}
  td strong{font-weight:500;color:var(--text)}
- .row-number{display:inline-block;min-width:32px;margin-right:12px;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+ .name-cell{display:flex;align-items:baseline;gap:12px}.name-cell strong{min-width:104px}
+ .row-number{flex:none;min-width:32px;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
  .action-col{width:1%;white-space:nowrap}
  .map-link{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 12px;border-radius:var(--control-radius);color:var(--text-secondary);font-size:12px;text-decoration:none;white-space:nowrap}
  .map-link:hover{color:var(--accent)}
