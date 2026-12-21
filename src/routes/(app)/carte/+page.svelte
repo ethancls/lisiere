@@ -1,5 +1,4 @@
 <script lang="ts">
- import BoxBooks from '#lib/components/BoxBooks.svelte';
  import LoadingSkeleton from '#lib/components/LoadingSkeleton.svelte';
  import {onMount,untrack} from 'svelte';
  import {page as route} from '$app/state';import {goto} from '$app/navigation';
@@ -7,13 +6,15 @@
   import Map from '#lib/components/Map.svelte';import AddBox from '#lib/components/AddBox.svelte';import BookShelf from '#lib/components/BookShelf.svelte';import AboutPanel from '#lib/components/AboutPanel.svelte';
  import PageSizeSelect from '#lib/components/PageSizeSelect.svelte';
  import FavoritesPanel from '#lib/components/FavoritesPanel.svelte';
- import FavoriteButton from '#lib/components/FavoriteButton.svelte';
+ import BoxDetail from '#lib/components/BoxDetail.svelte';
+ import MapResults,{type Snap} from '#lib/components/MapResults.svelte';
  import MapFilters from '#lib/components/MapFilters.svelte';
  import CaretLeft from 'phosphor-svelte/lib/CaretLeftIcon';import CaretRight from 'phosphor-svelte/lib/CaretRightIcon';
  import {countBoxFilters,emptyBoxFilters,formatDistance,radiusLabel,type Box,type BoxFilters,type BoxPage,type Bounds} from '#lib/types/boxes.ts';
  import MapPin from 'phosphor-svelte/lib/MapPinIcon';import X from 'phosphor-svelte/lib/XIcon';import ArrowUpRight from 'phosphor-svelte/lib/ArrowUpRightIcon';import ArrowsDownUp from 'phosphor-svelte/lib/ArrowsDownUpIcon';
  let {data}=$props();let mounted=$state(false),search=$state(''),focusRequest=$state(0);
  const view=$derived(route.url.pathname==='/carte'?'map':route.url.pathname==='/boites'?'table':route.url.pathname==='/livres'?'books':route.url.pathname==='/favoris'?'favorites':'about');
+ let filtersOpen=$state(false),snap=$state<Snap>('half');
  let bounds=$state<Bounds>();let resultsPanel=$state<HTMLElement>();let camera=$state({...explorer.camera});
  let urlSearch=$state(route.url.search);
  let sort=$state<'name'|'city'|'address'>('name'),ascending=$state(true),page=$state(1),pageSize=$state(25),refresh=$state(0);
@@ -51,17 +52,17 @@
  function locate(box:Box){
   explorer.cache(box);
   if(view==='table'){changeFilters({...emptyBoxFilters});void goto('/carte?boite='+box.id.replace(/^pg:/,''));return;}
-  explorer.selectedBox=box;focusRequest++;
+  explorer.selectedBox=box;focusRequest++;if(snap==='peek'||snap==='full')snap='half';
   if(view==='map')changeSearch({boite:box.id.replace(/^pg:/,'')});
  }
- function closeSelected(){explorer.selectedBox=null;if(view==='map')changeSearch({boite:null});}
+ function closeSelected(){snap='half';explorer.selectedBox=null;if(view==='map')changeSearch({boite:null});}
  function changeSearch(changes:Record<string,string|null>){
   const params=new URLSearchParams(urlSearch);
   for(const [key,value] of Object.entries(changes)){if(value===null||value==='')params.delete(key);else params.set(key,value);}
   urlSearch=params.toString();
  }
  onMount(()=>{
-  mounted=true;
+  mounted=true;if(matchMedia('(max-width:700px)').matches&&!explorer.selectedBox&&!new URLSearchParams(urlSearch).get('boite'))snap='peek';
   if(view==='map')explorer.filters={...filtersFromUrl(new URLSearchParams(urlSearch)),nearby:explorer.filters.nearby};
  });
  $effect(()=>{
@@ -129,16 +130,16 @@
 <svelte:head><title>CLAP | {title}</title></svelte:head>
 <main class="home">
 <h1 class="sr-only">{title}</h1>
- {#if view==='map'}<MapFilters filters={explorer.filters} onChange={changeFilters}/>{/if}
  {#if current&&addedBoxId===current.id}<div class="home-success" role="status">Boîte ajoutée.</div>{/if}
 
  {#if view==='map'&&depositNotice&&!current}<div class="home-success" role="status">{depositNotice}</div>{/if}
  <div class="home-content" class:table-view={view==='table'}>
  {#if view==='map'}
   <Map boxes={visibleBoxes} active={loadError?null:current} onSelect={locate} {focusRequest} fitRequest={filtered?fitRequest:0} panel={resultsPanel} bind:camera onBounds={value=>bounds=value}/>
-  <section class="map-results" class:has-selection={!!current} aria-label="Résultats" bind:this={resultsPanel}><div class="results-heading"><h2>{filtered?'Boîtes filtrées':'Dans cette zone'}</h2><span aria-live="polite">{#if loading&&mapData.items.length===0}<LoadingSkeleton variant="count" label="Chargement des lieux"/>{:else if loadError}—{:else}{number.format(mapData.total)}{/if}</span></div><div class="results-scroll" aria-busy={loading}>{#if loading&&visibleBoxes.length===0}<div aria-hidden="true">{#each Array(5) as _}<LoadingSkeleton variant="list" announce={false}/>{/each}</div>{:else if loadError}<div class="empty-results" role="alert">{loadError} <button onclick={()=>refresh++}>Réessayer</button></div>{:else}{#each visibleBoxes as b}<button class="result-row" class:chosen={current?.id===b.id} aria-pressed={current?.id===b.id} onclick={()=>locate(b)}><span class="result-pin"><MapPin size={19}/></span><span class="result-text"><strong>{b.name}</strong><span>{b.address} · {b.city}</span>{#if b.distance!=null}<span class="result-distance">À {formatDistance(b.distance)}</span>{/if}</span><ArrowUpRight size={15}/></button>{:else}<p class="empty-results">{filters.nearby?'Aucune boîte dans un rayon de '+radiusLabel(filters.nearby.radius)+' autour de votre position'+(countBoxFilters(filters)>1?' avec ces filtres.':'.'):filtered?'Aucune boîte ne correspond à ces filtres.':'Aucune boîte dans cette zone. Déplacez la carte.'}</p>{/each}{#if mapData.truncated}<p class="empty-results">Affichage limité à 1 000 boîtes. {filtered?'Précisez les filtres pour réduire les résultats.':'Zoomez pour réduire la zone.'}</p>{/if}{/if}</div>
-  {#if current}<div class="result-detail"><div><strong>{current.name}</strong><button aria-label="Fermer la fiche" onclick={closeSelected}><X size={16}/></button></div>{#if current.description}<p>{current.description}</p>{/if}<p class="detail-address">{current.address}<br/>{current.postalCode} {current.city}</p>{#if current.distance!=null}<p class="detail-distance">À {formatDistance(current.distance)} de votre position</p>{/if}{#if current.department}<p class="detail-department">{current.department}{current.departmentCode?' · '+current.departmentCode:''}</p>{/if}<button class="btn detail-recenter" onclick={()=>locate(current)}><MapPin size={16}/>Recentrer sur la boîte</button><a target="_blank" rel="noopener noreferrer" href={'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(current.latitude+','+current.longitude)}>Ouvrir avec Google Maps <ArrowUpRight size={16}/></a>{#if data.user}{#key current.id}<FavoriteButton type="boite" cible={current.id.replace(/^pg:/,'')} label={current.name}/>{/key}{/if}{#key current.id}<BoxBooks boxId={current.id} canFavorite={!!data.user} onDeposited={()=>{depositedBoxId=current.id;refresh++;}}/>{/key}</div>{/if}
-  </section>
+  <MapFilters filters={explorer.filters} onChange={changeFilters} total={mapData.total} bind:open={filtersOpen}/>
+  <MapResults bind:element={resultsPanel} bind:snap boxes={loadError?[]:mapData.items} total={mapData.total} {loading} error={loadError} truncated={mapData.truncated} {filters} {filtered} filterCount={countBoxFilters(filters)} selectedId={current?.id??null} compactFilters={filtersOpen} onSelect={locate} onRetry={()=>refresh++}>
+   {#snippet detail()}{#if current}<BoxDetail box={current} signedIn={!!data.user} compact={snap==='peek'} onClose={closeSelected} onRecenter={()=>locate(current)} onDeposited={()=>{depositedBoxId=current.id;refresh++;}}/>{/if}{/snippet}
+  </MapResults>
  {:else if view==='table'}
   <div class="table-tools"><input type="search" aria-label="Filtrer les boîtes du tableau" placeholder="Filtrer par nom, adresse ou ville" bind:value={search} oninput={()=>page=1}/></div>
   <div class="home-table-scroll"><table class="home-table"><caption class="sr-only">Boîtes à livres</caption><thead><tr>{#each [{key:'name',label:'Nom'},{key:'address',label:'Adresse'},{key:'city',label:'Ville'}] as column}<th scope="col" aria-sort={sort===column.key?(ascending?'ascending':'descending'):'none'}><button onclick={()=>order(column.key as 'name'|'city'|'address')}>{column.label}<ArrowsDownUp size={14}/></button></th>{/each}<th scope="col"><span class="sr-only">Action</span></th></tr></thead><tbody aria-busy={loading}>{#if loading}{#each Array(6) as _}<tr aria-hidden="true"><td><LoadingSkeleton variant="table-name" announce={false}/></td><td><LoadingSkeleton variant="table-address" announce={false}/></td><td><LoadingSkeleton variant="table-city" announce={false}/></td><td><LoadingSkeleton variant="table-action" announce={false}/></td></tr>{/each}<tr class="sr-only"><td colspan="4"><span role="status">Chargement des lieux…</span></td></tr>{:else if loadError}<tr><td colspan="4" class="table-empty"><div role="alert">{loadError} <button onclick={()=>refresh++}>Réessayer</button></div></td></tr>{:else}{#each tableData.items as b,i}<tr><td><span class="row-number">{number.format((tableData.page-1)*tableData.pageSize+i+1)}</span><strong>{b.name}</strong></td><td>{b.address}</td><td>{b.city}</td><td><button class="table-map-link" aria-label={'Localiser '+b.name} onclick={()=>locate(b)}><MapPin size={18}/><span>Localiser</span></button></td></tr>{:else}<tr><td colspan="4" class="table-empty">Aucun résultat. Essayez une autre recherche.</td></tr>{/each}{/if}</tbody></table></div>
@@ -162,25 +163,16 @@
 
 
 
- .home-content{position:relative;flex:1;min-height:0;border:0;border-top:1px solid var(--border);border-radius:0;overflow:hidden;background:var(--surface)}
- .map-results{position:absolute;z-index:4;top:20px;left:20px;width:308px;max-height:calc(100% - 40px);display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--border);border-radius:var(--panel-radius);box-shadow:var(--popover-shadow);overflow:hidden}
- .results-heading{display:flex;align-items:center;justify-content:space-between;padding:16px;border-bottom:1px solid var(--border)}.results-heading h2{font-size:13px;font-weight:500;letter-spacing:0}.results-heading>span{font-size:12px;color:var(--muted)}.results-scroll{overflow:auto;flex:1;min-height:0}.result-row{display:flex;align-items:center;gap:12px;text-align:left;width:100%;padding:16px;border-bottom:1px solid var(--border)}.result-row:last-child{border-bottom:0}.result-row.chosen{background:var(--surface-raised)}.result-row:hover :global(svg){color:var(--accent)}.result-pin{display:grid;place-items:center;color:var(--muted)}.result-row.chosen .result-pin{color:#ed9b55}.result-text{flex:1;min-width:0}.result-text strong{display:block;font-size:12px;font-weight:500;line-height:1.5;color:var(--text)}.result-text>span{display:block;font-size:12px;color:var(--text-secondary);line-height:1.5;margin-top:4px}
-.result-text>.result-distance{color:var(--accent);font-weight:500}.result-row>:global(svg){color:var(--muted);flex-shrink:0}.empty-results{font-size:13px;color:var(--text-secondary);padding:8px 16px}
- .detail-recenter{display:inline-flex;align-items:center;gap:8px;min-height:36px;background:transparent;color:var(--text-secondary);font-size:12px;font-weight:400}.detail-recenter:hover :global(svg){color:var(--accent)}.result-detail .detail-address{line-height:1.6;margin:12px 0 8px}.result-detail .detail-department{color:var(--muted);margin:0 0 8px}
- .result-detail{flex-shrink:1;min-height:0;overflow:auto;padding:16px;border-top:1px solid var(--border)}.result-detail>div{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13px}.result-detail button{display:flex;padding:4px}.result-detail p{font-size:12px;color:var(--text-secondary);margin:12px 0}.result-detail a{display:inline-flex;align-items:center;gap:8px;color:var(--accent);font-size:12px;text-decoration:none;margin-top:8px}
+ .home-content{--map-zoom:40px;position:relative;flex:1;min-height:0;border:0;border-top:1px solid var(--border);border-radius:0;overflow:hidden;background:var(--surface)}
  .home-success{padding:8px 24px 16px;font-size:13px;color:var(--positive)}
  .table-view{display:flex;flex-direction:column}.home-table-scroll{flex:1;min-height:0;overflow:auto}.home-table{width:100%;border-collapse:collapse;white-space:nowrap;text-align:left}.home-table th{position:sticky;top:0;background:var(--surface);z-index:1;padding:0 20px;height:52px;border-bottom:1px solid var(--border);color:var(--text-secondary);font-size:12px;font-weight:400;text-transform:none;letter-spacing:0}.home-table th button{display:flex;align-items:center;gap:12px;padding:12px 0;color:inherit}.home-table th[aria-sort=ascending],.home-table th[aria-sort=descending]{color:var(--text)}.home-table td{height:72px;padding:16px 20px;border-bottom:1px solid var(--border);font-size:13px;color:var(--text-secondary)}.home-table td strong{font-weight:500;color:var(--text)}.home-table th button:hover :global(svg){color:var(--accent)}.row-number{display:inline-block;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums;margin-right:20px;min-width:16px}.table-map-link{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text-secondary);padding:8px}.table-map-link:hover :global(svg){color:var(--accent)}.home-table .table-empty{height:160px;text-align:center}
  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}.home :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
- @media(max-width:1000px){.map-results{width:280px;left:16px;top:16px}}
- @media(max-width:700px){.map-results{top:auto;bottom:12px;left:12px;width:calc(100% - 24px);max-height:40%}.results-heading{padding:12px 16px}.result-row{padding:12px 16px}.home-table th,.home-table td{padding-left:16px;padding-right:16px}.home-table td{height:64px}.row-number{margin-right:12px}}
+  @media(max-width:700px){.home-content{--map-zoom:44px}.home-table th,.home-table td{padding-left:16px;padding-right:16px}.home-table td{height:64px}.row-number{margin-right:12px}}
 
  .table-pagination{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 24px;border-top:1px solid var(--border);font-size:12px;color:var(--text-secondary);font-variant-numeric:tabular-nums}
  .page-size-control,.page-navigation{display:flex;align-items:center;gap:12px;margin:0}.page-range{white-space:nowrap}.page-navigation>span{min-width:48px;text-align:center}.page-navigation button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:8px 12px;border:1px solid var(--border);border-radius:var(--control-radius);background:transparent;font-size:12px;font-weight:400;line-height:20px;color:var(--text-secondary);box-shadow:none}.page-navigation button:hover:not(:disabled) :global(svg){color:var(--accent)}.page-navigation button:disabled{cursor:default;opacity:.4}
 
- .empty-results button,.table-empty button{color:var(--accent);text-decoration:underline;padding:8px}.home-content{isolation:isolate}.books-panel{position:absolute;inset:0;overflow:auto;padding:0 16px;background:var(--surface)}
+ .table-empty button{color:var(--accent);text-decoration:underline;padding:8px}.home-content{isolation:isolate}.books-panel{position:absolute;inset:0;overflow:auto;padding:0 16px;background:var(--surface)}
  @media(max-width:700px){.table-pagination{flex-wrap:wrap;padding:12px;gap:12px}.page-navigation{width:100%;justify-content:space-between}.page-size-control{gap:8px}.page-range{margin-left:auto}}
  @media(max-width:380px){.page-navigation{gap:8px}.page-navigation button{padding:8px}}
- @media(max-width:700px){.map-results.has-selection{max-height:55%}.has-selection .results-heading,.has-selection .results-scroll{display:none}.has-selection .result-detail{border-top:0;overflow:auto;min-height:0;flex-shrink:1}}
- @media(min-width:701px){.has-selection .result-detail{flex-shrink:0;max-height:75vh}}
- @media(max-width:700px){.map-results.has-selection:has(:global(.box-books form)){max-height:90%}}
 </style>
