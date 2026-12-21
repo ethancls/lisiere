@@ -1,5 +1,7 @@
 export type BoxBook = {
  id: number;
+ reference: string | null;
+ favorite: boolean;
  title: string;
  author: string | null;
  isbn: string | null;
@@ -24,10 +26,12 @@ export const bookFields = [
  {name: 'info', label: 'Informations', max: 200, required: false}
 ] as const;
 
-export type BookInput = Omit<BoxBook, 'id'> & {author: string};
+export type BookInput = Omit<BoxBook, 'id' | 'favorite' | 'reference'> & {author: string; workKey: string | null};
 
 export type BookCopy = {
  id: number;
+ reference: string | null;
+ favorite: boolean;
  title: string;
  author: string | null;
  genre: string | null;

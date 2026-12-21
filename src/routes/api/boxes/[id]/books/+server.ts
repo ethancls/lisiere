@@ -3,6 +3,7 @@ import type {RequestHandler} from './$types';
 import {pool} from '#lib/server/postgres/index.ts';
 import {depositBook, listBoxBooks} from '#lib/server/postgres/books.ts';
 import {bookFields, isBookGenre} from '#lib/types/books.ts';
+import {bookWorkKeyPattern} from '#lib/types/favorites.ts';
 import {transitionOrigins} from '#lib/transition-origins.ts';
 
 function boxId(id: string) {
@@ -11,9 +12,9 @@ function boxId(id: string) {
  return parsed;
 }
 
-export const GET: RequestHandler = async ({params}) => {
+export const GET: RequestHandler = async ({params, locals}) => {
  const id = boxId(params.id);
- const books = await listBoxBooks(pool, id).catch(() => error(503, 'Les livres ne sont pas disponibles pour le moment.'));
+ const books = await listBoxBooks(pool, id, locals.user ? Number(locals.user.id) : null).catch(() => error(503, 'Les livres ne sont pas disponibles pour le moment.'));
  if (!books) error(404, 'Cette boîte n’existe pas.');
  return json({books}, {headers: {'Cache-Control': 'private, no-store'}});
 };
@@ -37,8 +38,11 @@ export const POST: RequestHandler = async ({params, locals, request, url}) => {
   if ([...parsed[name]].length > max) error(400, `${label} : ${max} caractères maximum.`);
  }
  if (parsed.genre && !isBookGenre(parsed.genre)) error(400, 'Genre : choisissez une valeur proposée dans la liste.');
+ const workKeyInput = (input as Record<string, unknown>).workKey;
+ if (workKeyInput !== undefined && workKeyInput !== null && workKeyInput !== '' && (typeof workKeyInput !== 'string' || !bookWorkKeyPattern.test(workKeyInput))) error(400, 'Référence de livre invalide.');
+ const workKey = typeof workKeyInput === 'string' && workKeyInput ? workKeyInput : null;
  const book = await depositBook(pool, id, Number(locals.user.id), {
-  ...parsed, publisher: parsed.publisher || null, isbn: parsed.isbn || null, info: parsed.info || null, genre: parsed.genre || null
+  ...parsed, publisher: parsed.publisher || null, isbn: parsed.isbn || null, info: parsed.info || null, genre: parsed.genre || null, workKey
  }).catch(() => {
   console.error('Book deposit failed');
   error(503, 'Le dépôt n’a pas pu être enregistré. Rechargez la fiche avant de réessayer.');
