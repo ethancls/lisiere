@@ -14,7 +14,8 @@ export async function listBookCopies(pool: Pool, page: number, userId: number | 
    SELECT e.id_exemplaire AS "id", o.titre AS "title", o.auteur AS "author", o.genre AS "genre",
     o.editeur AS "publisher", b.id_boite AS "boxId", b.ref_source AS "boxReference",
     b.adresse AS "boxAddress", c.nom_officiel AS "commune", c.code_postal AS "postalCode",
-    o.ref_livre AS "reference", EXISTS (SELECT 1 FROM bdd_clap.favoris f WHERE f.id_uti = $3 AND f.type = 'livre' AND f.cible = o.ref_livre) AS "favorite"
+    o.ref_livre AS "reference", EXISTS (SELECT 1 FROM bdd_clap.favoris f WHERE f.id_uti = $3 AND f.type = 'livre' AND f.cible = o.ref_livre) AS "favorite",
+    EXISTS (SELECT 1 FROM bdd_clap.mouvements m WHERE m.id_exemplaire = e.id_exemplaire AND m.type = 'Depot' AND m.id_uti = $3) AS "mine"
    FROM bdd_clap.livre_position p
    JOIN bdd_clap.exemplaires e ON e.id_exemplaire = p.id_exemplaire
    JOIN bdd_clap.ouvrages o ON o.id_ouvrage = e.id_ouvrage
