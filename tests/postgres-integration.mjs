@@ -39,11 +39,13 @@ try{
  const boxDetail=await fetch(base+'/api/boxes/'+createdBox,{redirect:'manual'});assert.equal(boxDetail.status,200);assert.equal((await boxDetail.json()).id,'pg:'+createdBox);
  assert.equal((await fetch(base+'/api/boxes/999999999',{redirect:'manual'})).status,404);
  assert.equal((await fetch(base+'/api/boxes/abc',{redirect:'manual'})).status,400);
- for(const [path,status] of [['/carte',200],['/boites',200],['/livres',200],['/informations',200],['/connexion',200],['/inscription',200],['/mot-de-passe-oublie',200],['/nouveau-mot-de-passe',200],['/favoris',303],['/parametres',303],['/chemin-inconnu',404]]){
+ for(const [path,status] of [['/carte',200],['/boites',200],['/livres',200],['/informations',200],['/connexion',200],['/inscription',200],['/mot-de-passe-oublie',200],['/nouveau-mot-de-passe',200],['/favoris',303],['/parametres',303],['/chemin-inconnu',307],['/login',307],['/settings',307],['/carte/xyz',307],['/_app/inexistant.js',404],['/inexistant.png',404]]){
   const r=await fetch(base+path,{redirect:'manual'});assert.equal(r.status,status,path);
+  if(status===307)assert.equal(r.headers.get('location'),'/carte',path);
   if(path==='/favoris')assert.equal(r.headers.get('location'),'/connexion?retour=%2Ffavoris');
   if(path==='/parametres')assert.equal(r.headers.get('location'),'/connexion?retour=%2Fparametres');
  }
+ const unknownApi=await fetch(base+'/api/chemin-inconnu',{redirect:'manual'});assert.equal(unknownApi.status,404);assert.match(unknownApi.headers.get('content-type'),/application\/json/);
  const visitorDetail=await fetch(base+'/api/boxes/'+createdBox,{redirect:'manual'});assert.equal(visitorDetail.status,200);assert.equal((await visitorDetail.json()).id,'pg:'+createdBox);
  const boxCount=async()=>(await c.query('select count(*)::int n from bdd_clap.boites')).rows[0].n;const boxesBefore=await boxCount();
  const visitorAdd=await fetch(base+'/api/boxes',{method:'POST',redirect:'manual',headers:{origin:base,'content-type':'application/json'},body:JSON.stringify(values)});assert.equal(visitorAdd.status,401);assert.equal(await boxCount(),boxesBefore);
@@ -61,7 +63,7 @@ try{
  const logout=await fetch(base+'/deconnexion',{method:'POST',headers:{cookie:reloginCookie,origin:base},redirect:'manual'});assert.equal(logout.status,303);assert.equal(logout.headers.get('location'),'/carte');
  assert.equal(await(await fetch(base+'/api/auth/get-session',{headers:{cookie:reloginCookie}})).json(),null);
  assert.equal((await post('reset-password',{token,newPassword:nextPassword})).status,400);
- console.log('PASS: PostgreSQL auth/reset, route matrix (public pages, 303 guards, 404, 307 root, deep link, logout), JSON box add (validation, Lambert-93, duplicate reference, 401/403), visitor APIs, box detail, paginated/geographic APIs and escaped search.');
+ console.log('PASS: PostgreSQL auth/reset, route matrix (public pages, 303 guards, unknown pages 307, unknown API and assets 404, 307 root, deep link, logout), JSON box add (validation, Lambert-93, duplicate reference, 401/403), visitor APIs, box detail, paginated/geographic APIs and escaped search.');
 }finally{
  await c.query('delete from bdd_clap.boites where ref_source=$1',[reference]);
  await c.query('delete from bdd_clap.lisiere_verification where id=$1',[token]);await c.query('delete from bdd_clap.utilisateurs where email=$1',[email]);await c.end();
