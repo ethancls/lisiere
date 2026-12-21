@@ -31,7 +31,8 @@ Phosphor (`phosphor-svelte`, imports directs) fournit les icônes d’interface.
 | Couleur | Usage |
 | --- | --- |
 | Lavande `#B0BAD9` | Emphase du panneau narratif sombre et monogrammes. |
-| Menthe `#9CD9C8` | Accent en mode sombre, points de carte et monogrammes. |
+| Menthe `#9CD9C8` | Accent en mode sombre et monogrammes. |
+| Bleu pâle `#ccd5ed` | Points et groupes de boîtes sur la carte CLAP. |
 | Brun `#8C5637` | Liens, focus et fonds des actions principales en mode clair. |
 | Pêche `#F2B694` | Repères de sélection et de placement, et monogrammes. |
 
