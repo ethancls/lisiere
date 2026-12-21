@@ -30,7 +30,7 @@
     <Button onclick={onRecenter}><MapPin/>Recentrer</Button>
     {#if signedIn}{#key box.id}<FavoriteButton type="boite" cible={box.id.replace(/^pg:/,'')} label={box.name}/>{/key}{/if}
    </div>
-   {#key box.id}<BoxBooks boxId={box.id} canFavorite={signedIn} {onDeposited}/>{/key}
+   {#key box.id}<BoxBooks boxId={box.id} boxName={box.name} canFavorite={signedIn} {onDeposited} onRemoved={onDeposited}/>{/key}
   </div>
  {/if}
 </article>

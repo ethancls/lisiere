@@ -101,6 +101,7 @@ try {
  assert.equal(boxList.data.total, 1);
  assert.equal(boxList.data.items[0].id, boxA);
  assert.equal(boxList.data.items[0].reference, 'Fav A ' + suffix);
+ assert.equal(boxList.data.items[0].bookCount, 0);
 
  // Livre favori ajouté sans être dans une boîte (référence de recherche, sans exemplaire).
  assert.equal((await favoriteBook(watcher, {reference, title, author: 'Auteur Test'})).status, 200);
@@ -111,6 +112,7 @@ try {
  assert.equal(bookList.data.items[0].reference, reference);
  assert.equal(bookList.data.items[0].title, title);
  assert.equal(bookList.data.items[0].boxId, null);
+ assert.equal(bookList.data.items[0].boxCount, 0);
  assert.equal((await notifications(watcher)).total, 0);
 
  // Dépôt ultérieur d'un exemplaire du même livre (même référence) dans une boîte favorite : une seule notification.
@@ -124,6 +126,7 @@ try {
  assert.deepEqual(Object.keys(feed.items[0]).sort(), ['author', 'boxAddress', 'boxId', 'boxReference', 'commune', 'createdAt', 'id', 'postalCode', 'title', 'type', 'unread']);
  const bookAfterDeposit = await api('/api/favoris?type=livre', {as: watcher});
  assert.equal(bookAfterDeposit.data.items[0].boxId, boxA);
+ assert.equal(bookAfterDeposit.data.items[0].boxCount, 1);
  assert.equal(bookAfterDeposit.data.items[0].boxReference, 'Fav A ' + suffix);
 
  // Référence ISBN : un dépôt portant cet ISBN notifie le livre favori ; un ISBN sans favori ne notifie pas.
@@ -154,6 +157,20 @@ try {
  assert.equal(page1.hasMore, true);
  assert.equal(page1.unread, 3);
  assert.equal((await notifications(watcher, '?pageSize=1&page=3')).hasMore, false);
+
+ // Marquage par identifiants : 1 à 100 identifiants valides, uniquement ceux de l'utilisateur.
+ const readIds = (who, ids) => api('/api/notifications/read', {method: 'POST', as: who, body: {ids}});
+ const owned = (await notifications(watcher)).items.map(item => item.id);
+ for (const ids of [[], 'x', [0], [-1], [1.5], ['a'], [null], Array.from({length: 101}, (_, index) => index + 1)]) {
+  assert.equal((await readIds(watcher, ids)).status, 400, JSON.stringify(ids).slice(0, 40));
+ }
+ assert.equal((await api('/api/notifications/read', {method: 'POST', as: watcher, body: {all: true, ids: owned}})).status, 400);
+ assert.equal((await readIds(bystander, owned)).data.unread, 0);
+ assert.equal((await notifications(watcher)).unread, 3, 'les identifiants d\'un autre utilisateur ne marquent rien');
+ assert.equal((await readIds(watcher, [owned[0], owned[0]])).data.unread, 2);
+ assert.equal((await notifications(watcher)).items[0].unread, false);
+ assert.equal((await readIds(watcher, owned.slice(1))).data.unread, 0);
+ assert.equal((await readIds(watcher, owned)).data.unread, 0);
  assert.equal((await api('/api/notifications/read', {method: 'POST', as: watcher, body: {all: true}})).data.unread, 0);
  assert.equal((await notifications(watcher)).unread, 0);
 
