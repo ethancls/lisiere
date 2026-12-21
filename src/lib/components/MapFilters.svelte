@@ -1,18 +1,41 @@
 <script lang="ts">
- import CaretDown from 'phosphor-svelte/lib/CaretDownIcon';
  import FunnelSimple from 'phosphor-svelte/lib/FunnelSimpleIcon';
- import {maxBookTitleLength,maxBookGenreLength} from '#lib/types/books.ts';
+ import {Button,Chip,Combobox,Field,Segmented,Select,Sheet,TextInput} from '#lib/components/ui';
  import NearbyFilter from '#lib/components/NearbyFilter.svelte';
- import {countBoxFilters,emptyBoxFilters,maxStreetLength,type BoxFilters,type FilterCommune} from '#lib/types/boxes.ts';
+ import {bookGenres,maxBookGenreLength,maxBookTitleLength} from '#lib/types/books.ts';
+ import {countBoxFilters,emptyBoxFilters,maxStreetLength,radiusLabel,type BoxFilters,type FilterCommune} from '#lib/types/boxes.ts';
 
- let {filters,onChange}:{filters:BoxFilters;onChange:(filters:BoxFilters)=>void}=$props();
- let open=$state(false),options=$state<FilterCommune[]|null>(null),failed=$state(false),retry=$state(0);
+ let {filters,onChange,total=0,compact=false,open=$bindable(false)}:{filters:BoxFilters;onChange:(filters:BoxFilters)=>void;total?:number;compact?:boolean;open?:boolean}=$props();
+ let options=$state<FilterCommune[]|null>(null),failed=$state(false),retry=$state(0),mobile=$state(false);
+ let trigger=$state<HTMLElement>(),panel=$state<HTMLElement>();
  const count=$derived(countBoxFilters(filters));
  const departments=$derived([...new Map((options??[]).flatMap(({department:d})=>d?[[d.id,d] as const]:[])).values()].sort((a,b)=>a.code.localeCompare(b.code,'fr',{numeric:true})));
  const communes=$derived((options??[]).filter(item=>filters.department===null||item.department?.id===filters.department));
+ const departmentItems=$derived([{value:'all',label:'Tous les départements'},...departments.map(item=>({value:String(item.id),label:item.code+' · '+item.name}))]);
+ const communeItems=$derived([{value:'all',label:'Toutes les communes'},...communes.map(item=>({value:String(item.id),label:item.name+' · '+item.postalCode}))]);
+ const genreItems=[{value:'all',label:'Tous les genres'},...bookGenres.map(genre=>({value:genre,label:genre}))];
+ const bookItems=[{value:'all',label:'Toutes'},{value:'with',label:'Avec'},{value:'without',label:'Sans'}];
+ const chips=$derived.by(()=>{
+  const list:{key:string;label:string;clear:Partial<BoxFilters>}[]=[];
+  const department=departments.find(item=>item.id===filters.department),commune=options?.find(item=>item.id===filters.commune);
+  if(filters.department!==null)list.push({key:'department',label:department?department.name+' ('+department.code+')':'Département',clear:{department:null,commune:null}});
+  if(filters.commune!==null)list.push({key:'commune',label:commune?.name??'Commune',clear:{commune:null}});
+  if(filters.street.trim())list.push({key:'street',label:'Rue : '+filters.street.trim(),clear:{street:''}});
+  if(filters.title.trim())list.push({key:'title',label:'Titre : '+filters.title.trim(),clear:{title:''}});
+  if(filters.genre.trim())list.push({key:'genre',label:filters.genre.trim(),clear:{genre:''}});
+  if(filters.books!=='all')list.push({key:'books',label:filters.books==='with'?'Avec des livres':'Sans livre',clear:{books:'all'}});
+  if(filters.nearby)list.push({key:'nearby',label:'À moins de '+radiusLabel(filters.nearby.radius),clear:{nearby:null}});
+  return list;
+ });
 
  $effect(()=>{
-  if(!open||options)return;
+  const query=matchMedia('(max-width:700px)');
+  const sync=()=>mobile=query.matches;
+  sync();query.addEventListener('change',sync);
+  return()=>query.removeEventListener('change',sync);
+ });
+ $effect(()=>{
+  if(options||(!open&&filters.department===null&&filters.commune===null))return;
   void retry;
   const controller=new AbortController();
   failed=false;
@@ -23,64 +46,85 @@
   }).catch(()=>{if(!controller.signal.aborted)failed=true;});
   return()=>controller.abort();
  });
+ $effect(()=>{
+  if(!open||mobile)return;
+  const onKey=(event:KeyboardEvent)=>{
+   if(event.key!=='Escape'||document.querySelector('.kit-select-content,.kit-combobox-content'))return;
+   open=false;trigger?.querySelector('button')?.focus();
+  };
+  const onPointer=(event:PointerEvent)=>{
+   const target=event.target as HTMLElement;
+   if(panel?.contains(target)||trigger?.contains(target)||target.closest('.kit-select-content,.kit-combobox-content'))return;
+   open=false;
+  };
+  window.addEventListener('keydown',onKey);window.addEventListener('pointerdown',onPointer);
+  return()=>{window.removeEventListener('keydown',onKey);window.removeEventListener('pointerdown',onPointer);};
+ });
 
- function changeDepartment(value:string){
-  const department=Number(value)||null;
+ function changeDepartment(value:string|undefined){
+  const department=value&&value!=='all'?Number(value):null;
   const commune=department!==null&&options?.find(item=>item.id===filters.commune)?.department?.id!==department?null:filters.commune;
   onChange({...filters,department,commune});
  }
+ const pick=(value:string|undefined)=>value&&value!=='all'?Number(value):null;
 </script>
 
-<details class="map-filters" bind:open>
- <summary><FunnelSimple size={18}/> Filtres de la carte {#if count}<span class="filter-count" aria-label={count+' filtres actifs'}>{count}</span>{/if}<CaretDown size={16} class="caret"/></summary>
+{#snippet fields()}
  <div class="fields">
-  <label>Département
-   <select class="input" disabled={!options} value={filters.department??''} onchange={event=>changeDepartment(event.currentTarget.value)}>
-    <option value="">Tous les départements</option>
-    {#each departments as item (item.id)}<option value={item.id}>{item.code} · {item.name}</option>{/each}
-   </select>
-  </label>
-  <label>Commune
-   <select class="input" disabled={!options} value={filters.commune??''} onchange={event=>onChange({...filters,commune:Number(event.currentTarget.value)||null})}>
-    <option value="">Toutes les communes</option>
-    {#each communes as item (item.id)}<option value={item.id}>{item.name} · {item.postalCode}</option>{/each}
-   </select>
-  </label>
-  <label>Nom de rue
-   <input class="input" value={filters.street} maxlength={maxStreetLength} placeholder="Ex. République" oninput={event=>onChange({...filters,street:event.currentTarget.value})}/>
-  </label>
-  <label>Livres dans les boîtes
-   <select class="input" value={filters.books} onchange={event=>onChange({...filters,books:event.currentTarget.value as BoxFilters['books']})}>
-    <option value="all">Toutes les boîtes</option><option value="with">Avec des livres</option><option value="without">Sans livre</option>
-   </select>
-  </label>
-  <label>Titre du livre
-   <input class="input" value={filters.title} maxlength={maxBookTitleLength} placeholder="Ex. Le Petit Prince" oninput={event=>onChange({...filters,title:event.currentTarget.value})}/>
-  </label>
-  <label>Genre du livre
-   <input class="input" value={filters.genre} maxlength={maxBookGenreLength} placeholder="Ex. Roman" oninput={event=>onChange({...filters,genre:event.currentTarget.value})}/>
-  </label>
-  <button class="btn reset" type="button" disabled={!count} onclick={()=>onChange({...emptyBoxFilters})}>Réinitialiser</button>
+  <Field label="Département">{#snippet children()}<Select label="Département" size="lg" disabled={!options} value={filters.department===null?'all':String(filters.department)} items={departmentItems} onValueChange={changeDepartment}/>{/snippet}</Field>
+  <Field label="Commune">{#snippet children()}<Combobox label="Commune" size="lg" disabled={!options} placeholder="Rechercher une commune" value={filters.commune===null?'all':String(filters.commune)} items={communeItems} emptyText="Aucune commune" onValueChange={value=>onChange({...filters,commune:pick(value)})}/>{/snippet}</Field>
+  <Field label="Nom de rue">{#snippet children({id})}<TextInput {id} value={filters.street} maxlength={maxStreetLength} placeholder="Ex. République" oninput={event=>onChange({...filters,street:event.currentTarget.value})}/>{/snippet}</Field>
+  <Field label="Livres dans les boîtes">{#snippet children()}<Segmented label="Livres dans les boîtes" value={filters.books} items={bookItems} onValueChange={value=>onChange({...filters,books:value as BoxFilters['books']})}/>{/snippet}</Field>
+  <Field label="Titre du livre">{#snippet children({id})}<TextInput {id} value={filters.title} maxlength={maxBookTitleLength} placeholder="Ex. Le Petit Prince" oninput={event=>onChange({...filters,title:event.currentTarget.value})}/>{/snippet}</Field>
+  <Field label="Genre du livre">{#snippet children()}<Select label="Genre du livre" size="lg" value={filters.genre.trim()||'all'} items={genreItems} onValueChange={value=>onChange({...filters,genre:value&&value!=='all'?value.slice(0,maxBookGenreLength):''})}/>{/snippet}</Field>
+  {#if filters.books==='without'&&(filters.title.trim()||filters.genre.trim())}<p class="note" role="status">Une boîte sans livre ne peut pas correspondre à un titre ou à un genre.</p>{/if}
+  <NearbyFilter part="settings" nearby={filters.nearby} onChange={nearby=>onChange({...filters,nearby})}/>
+  {#if failed}<p class="note" role="alert">Les communes et départements n’ont pas pu être chargés. <button type="button" class="link" onclick={()=>retry++}>Réessayer</button></p>
+  {:else if !options}<p class="note" role="status">Chargement des communes et départements…</p>{/if}
  </div>
- <NearbyFilter nearby={filters.nearby} onChange={nearby=>onChange({...filters,nearby})}/>
- {#if failed}<p class="filter-note" role="alert">Les communes et départements n’ont pas pu être chargés. <button type="button" onclick={()=>retry++}>Réessayer</button></p>
- {:else if !options}<p class="filter-note" role="status">Chargement des communes et départements…</p>{/if}
- {#if filters.books==='without'&&(filters.title.trim()||filters.genre.trim())}<p class="filter-note" role="status">Une boîte sans livre ne peut pas correspondre à un titre ou à un genre.</p>{/if}
-</details>
+{/snippet}
+
+{#snippet reset()}<Button disabled={!count} onclick={()=>onChange({...emptyBoxFilters})}>Réinitialiser</Button>{/snippet}
+
+<div class="filter-trigger" bind:this={trigger}>
+ <Button aria-haspopup="dialog" aria-expanded={open} onclick={()=>open=!open}><FunnelSimple/>Filtres{#if count}<span class="badge" aria-label={count+(count===1?' filtre actif':' filtres actifs')}>{count}</span>{/if}</Button>
+</div>
+<NearbyFilter part="button" nearby={filters.nearby} onChange={nearby=>onChange({...filters,nearby})}/>
+
+{#if chips.length&&!(open&&!mobile)}
+ <ul class="chips" class:compact aria-label="Filtres actifs">
+  {#each chips as chip (chip.key)}<li><Chip label={chip.label} onRemove={()=>onChange({...filters,...chip.clear})}/></li>{/each}
+ </ul>
+{/if}
+
+{#if mobile}
+ <Sheet bind:open title="Filtres" description="Affinez les boîtes affichées sur la carte.">
+  {@render fields()}
+  {#snippet footer()}{@render reset()}<Button variant="primary" onclick={()=>open=false}>Voir {total} boîte{total===1?'':'s'}</Button>{/snippet}
+ </Sheet>
+{:else if open}
+ <div class="filter-panel" role="dialog" aria-label="Filtres de la carte" bind:this={panel}>
+  <div class="panel-scroll">{@render fields()}</div>
+  <div class="panel-foot">{@render reset()}<Button onclick={()=>{open=false;trigger?.querySelector('button')?.focus();}}>Fermer</Button></div>
+ </div>
+{/if}
 
 <style>
- .map-filters{flex-shrink:0;margin:0 24px 12px;border:1px solid var(--border);border-radius:var(--control-radius);background:var(--surface)}
- summary{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;cursor:pointer;font-size:13px;font-weight:500;list-style:none}
- summary::-webkit-details-marker{display:none}
- summary :global(.caret){margin-left:auto}
- details[open] summary :global(.caret){transform:rotate(180deg)}
- .filter-count{padding:2px 7px;border-radius:99px;background:var(--accent-surface);color:var(--accent);font-size:12px}
- .fields{display:grid;grid-template-columns:repeat(6,minmax(0,1fr)) auto;align-items:end;gap:10px;padding:0 12px 12px}
- label{display:grid;gap:4px;min-width:0;margin:0;font-size:12px;color:var(--text-secondary)}
- .input,.reset{min-width:0;min-height:44px;padding:6px 8px;font-size:13px}
- select.input{border:1px solid var(--field-border)}
- .filter-note{margin:0;padding:0 12px 10px;color:var(--text-secondary);font-size:12px}
- .filter-note button{color:var(--accent);text-decoration:underline}
- @media(max-width:1000px){.map-filters{margin-inline:16px}.fields{grid-template-columns:repeat(3,minmax(0,1fr))}}
- @media(max-width:700px){.map-filters{margin-inline:12px}.fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 8px}.input{font-size:16px}}
+ .filter-trigger{position:absolute;z-index:3;top:10px;right:calc(12px + var(--map-zoom) + 8px)}
+ .filter-trigger :global(.kit-button){background:var(--surface)}
+ .filter-trigger :global(.kit-button[aria-expanded='true']){border-color:var(--accent);color:var(--accent)}
+ .badge{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:var(--accent-surface);color:var(--accent);font-size:12px;line-height:1;font-variant-numeric:tabular-nums}
+ .chips{position:absolute;z-index:3;top:calc(10px + var(--map-zoom) + 8px);right:calc(12px + var(--map-zoom) + 8px);display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;max-width:calc(100% - 20px - var(--map-zoom) - 8px - 340px);margin:0;padding:0;list-style:none}
+ .chips li{max-width:100%;min-width:0}
+ .chips :global(.chip){background:var(--surface);border-color:var(--border)}
+ .filter-panel{position:absolute;z-index:5;top:calc(10px + var(--map-zoom) + 8px);right:calc(12px + var(--map-zoom) + 8px);display:flex;flex-direction:column;width:360px;max-width:calc(100% - 32px);max-height:calc(100% - var(--map-zoom) - 40px);background:var(--surface);border:1px solid var(--border);border-radius:var(--panel-radius);box-shadow:var(--popover-shadow)}
+ .panel-scroll{flex:1;min-height:0;overflow:auto;padding:16px}
+ .panel-foot{display:flex;justify-content:space-between;gap:8px;padding:12px 16px;border-top:1px solid var(--border);background:var(--surface);border-radius:0 0 var(--panel-radius) var(--panel-radius)}
+ .fields{display:grid;gap:16px}
+ .fields :global(.kit-select-trigger){width:100%}
+ .fields :global(.segmented button){height:var(--control-h-md)}
+ .note{margin:0;font-size:12px;line-height:1.5;color:var(--text-secondary)}
+ .link{color:var(--accent);text-decoration:underline;min-height:24px}
+ @media(max-width:700px){.fields :global(.segmented button){height:var(--control-h-lg)}.chips{max-width:calc(100% - 20px - var(--map-zoom) - 8px);flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;padding-bottom:2px}.chips li{flex-shrink:0}}
+ @media(max-width:1100px) and (min-width:701px){.chips{max-width:calc(100% - 20px - var(--map-zoom) - 8px - 300px)}}
 </style>

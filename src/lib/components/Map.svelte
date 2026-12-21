@@ -95,7 +95,7 @@
 {#if error}<div class="map-status" role="alert">{error}</div>{:else if !ready}<LoadingSkeleton variant="map" label="Chargement de la carte"/>{/if}
 <style>
  .home-map{height:100%;width:100%;min-height:0}.map-status{position:absolute;top:16px;left:50%;transform:translateX(-50%);padding:12px 16px;max-width:400px;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:8px;font-size:12px;z-index:1}
- :global(.home-map .maplibregl-ctrl-group){background:var(--surface);border:1px solid var(--border);box-shadow:none;border-radius:8px;overflow:hidden}:global(.home-map .maplibregl-ctrl-group button){width:36px;height:36px}:global([data-theme=dark] .home-map .maplibregl-ctrl-icon){filter:invert(1)}
+ :global(.home-map .maplibregl-ctrl-group){background:var(--surface);border:1px solid var(--border);box-shadow:none;border-radius:8px;overflow:hidden}:global(.home-map .maplibregl-ctrl-group button){width:var(--map-zoom,40px);height:var(--map-zoom,40px)}:global(.home-map .maplibregl-ctrl-group button:focus-visible){outline:var(--focus-ring);outline-offset:-2px}:global([data-theme=dark] .home-map .maplibregl-ctrl-icon){filter:invert(1)}
  :global(.selected-box-marker){z-index:3;filter:drop-shadow(0 2px 3px #0005)}
  @media(max-width:700px){.map-status{top:16px;left:12px;transform:none;max-width:calc(100% - 76px)}}
 </style>

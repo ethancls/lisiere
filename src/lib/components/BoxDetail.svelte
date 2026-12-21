@@ -1,0 +1,51 @@
+<script lang="ts">
+ import ArrowUpRight from 'phosphor-svelte/lib/ArrowUpRightIcon';
+ import MapPin from 'phosphor-svelte/lib/MapPinIcon';
+ import X from 'phosphor-svelte/lib/XIcon';
+ import BoxBooks from '#lib/components/BoxBooks.svelte';
+ import FavoriteButton from '#lib/components/FavoriteButton.svelte';
+ import {Button,IconButton} from '#lib/components/ui';
+ import {formatDistance,type Box} from '#lib/types/boxes.ts';
+
+ let {box,signedIn,compact=false,onClose,onRecenter,onDeposited}:{box:Box;signedIn:boolean;compact?:boolean;onClose:()=>void;onRecenter:()=>void;onDeposited:()=>void}=$props();
+ const plain=(text:string)=>text.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+ const street=$derived.by(()=>{
+  const match=box.address.match(/[,\s]*\b(\d{5})\s+(.+)$/);
+  if(match&&(match[1]===box.postalCode||plain(match[2])===plain(box.city)))return box.address.slice(0,match.index).trim()||box.address;
+  return box.address;
+ });
+ const itinerary=$derived('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(box.latitude+','+box.longitude));
+</script>
+
+<article class="result-detail" aria-label={'Fiche : '+box.name}>
+ <header><h2>{box.name}</h2><IconButton variant="ghost" aria-label="Fermer la fiche" onclick={onClose}><X/></IconButton></header>
+ {#if !compact}
+  <div class="detail-body">
+   {#if box.description}<p class="description">{box.description}</p>{/if}
+   <address class="detail-address">{street}<br/>{box.postalCode} {box.city}</address>
+   {#if box.department}<p class="meta">{box.department}{box.departmentCode?' · '+box.departmentCode:''}</p>{/if}
+   {#if box.distance!=null}<p class="meta distance">À {formatDistance(box.distance)} de votre position</p>{/if}
+   <div class="actions">
+    <Button href={itinerary} target="_blank" rel="noopener noreferrer"><ArrowUpRight/>Itinéraire</Button>
+    <Button onclick={onRecenter}><MapPin/>Recentrer</Button>
+    {#if signedIn}{#key box.id}<FavoriteButton type="boite" cible={box.id.replace(/^pg:/,'')} label={box.name}/>{/key}{/if}
+   </div>
+   {#key box.id}<BoxBooks boxId={box.id} canFavorite={signedIn} {onDeposited}/>{/key}
+  </div>
+ {/if}
+</article>
+
+<style>
+ .result-detail{display:flex;flex-direction:column;min-height:0;flex:1}
+ header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:12px 8px 8px 16px;flex-shrink:0}
+ h2{margin:0;padding-top:8px;font-size:15px;font-weight:500;line-height:1.4;letter-spacing:-.1px;overflow-wrap:anywhere}
+ .detail-body{flex:1;min-height:0;overflow:auto;padding:0 16px 16px}
+ p,address{margin:0 0 8px;font-size:13px;line-height:1.6;color:var(--text-secondary);font-style:normal}
+ .detail-address{color:var(--text)}
+ .meta{color:var(--muted);font-size:12px}
+ .distance{color:var(--accent);font-weight:500}
+ .actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0 16px}
+ .actions :global(.favorite-control){margin:0}
+ .actions :global(.favorite-button){min-height:var(--control-h-md)}
+ @media(max-width:700px){.actions :global(.favorite-button){min-height:var(--control-h-lg)}}
+</style>
