@@ -240,18 +240,22 @@
  <h3>Livres dans cette boîte</h3>
  <p class="confirmation" role="status">{confirmation}</p>
  {#if !open}
-  <button class="btn primary" type="button" bind:this={addButton} onclick={() => {
-   confirmation = '';
-   depositError = '';
-   values = emptyValues();
-   selectedTitle = '';
-   workKey = '';
-   suggestions = [];
-   suggestOpen = false;
-   isbnStatus = '';
-   suggestStatus = '';
-   open = true;
-  }}><Plus size={16}/>Ajouter un livre</button>
+  {#if canFavorite}
+   <button class="btn primary" type="button" bind:this={addButton} onclick={() => {
+    confirmation = '';
+    depositError = '';
+    values = emptyValues();
+    selectedTitle = '';
+    workKey = '';
+    suggestions = [];
+    suggestOpen = false;
+    isbnStatus = '';
+    suggestStatus = '';
+    open = true;
+   }}><Plus size={16}/>Ajouter un livre</button>
+  {:else}
+   <p class="visitor-hint">Connectez-vous pour <a href="/login">ajouter un livre</a>.</p>
+  {/if}
  {:else}
   <form onsubmit={submit} aria-busy={pending}>
    <input type="hidden" name="workKey" value={workKey}/>
@@ -275,7 +279,8 @@
         {#each suggestions as candidate, index (index)}
          <li id={'book-title-option-' + index} role="option" aria-selected={index === activeIndex}
           onmousedown={event => event.preventDefault()}
-          onclick={() => chooseSuggestion(candidate)}>
+          onclick={() => chooseSuggestion(candidate)}
+          onkeydown={event => {if (event.key === 'Enter' || event.key === ' ') {event.preventDefault(); chooseSuggestion(candidate);}}}>
           <strong>{candidate.title}</strong>
           <span>{[candidate.author, candidate.year].filter(Boolean).join(', ') || 'Auteur inconnu'}</span>
          </li>
@@ -340,6 +345,7 @@
  h3{font-size:14px;margin:0 0 8px}
  .confirmation{color:var(--positive);margin:0 0 8px}
  .confirmation:empty{display:none}
+ .visitor-hint{margin:0 0 8px;color:var(--text-secondary)}
  form{display:grid;gap:12px}
  .field{min-width:0}
  label{display:block;font-weight:500}
