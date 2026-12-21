@@ -50,9 +50,9 @@ import ArrowUpRight from 'phosphor-svelte/lib/ArrowUpRightIcon';
   </form>
   <a href={'/mot-de-passe-oublie'+retour} class="forgot-password"><span class="forgot-label">Mot de passe oublié ?</span><span class="forgot-arrow"><ArrowUpRight size={15}/></span></a>
 <style>
- .switch a{flex:1;display:flex;align-items:center;justify-content:center;min-height:44px;padding:10px 12px;border-radius:8px;color:var(--text-secondary);font-size:13px;text-decoration:none;text-align:center}
+ .switch a{flex:1;display:flex;align-items:center;justify-content:center;min-height:44px;padding:9px 18px;border-radius:8px;color:var(--text-secondary);font-size:13px;text-decoration:none;text-align:center}
  .switch a:hover{color:var(--text)}
- .switch a.active{background:var(--surface-raised);color:var(--text)}
+ .switch a.active{background:var(--surface-raised);color:var(--text);font-weight:700}
  :global(:root[data-theme=light]) .switch a.active{color:var(--accent)}
  .switch a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
  .password-field{position:relative}.password-field input{padding-right:48px;margin-top:0}
@@ -67,5 +67,6 @@ import ArrowUpRight from 'phosphor-svelte/lib/ArrowUpRightIcon';
  .forgot-arrow{display:inline-flex;transition:transform 180ms ease}
  :global(.forgot-password:hover) .forgot-label::after,:global(.forgot-password:focus-visible) .forgot-label::after{transform:scaleX(1)}
  :global(.forgot-password:hover) .forgot-arrow,:global(.forgot-password:focus-visible) .forgot-arrow{transform:translate(1px,-1px)}
+ @media(max-width:700px){.switch a{padding:10px 12px;font-size:12px}}
  @media(prefers-reduced-motion:reduce){.forgot-label::after,.forgot-arrow{transition:none}:global(.forgot-password:hover) .forgot-arrow,:global(.forgot-password:focus-visible) .forgot-arrow{transform:none}}
 </style>

@@ -24,11 +24,14 @@
     const gl=await import('maplibre-gl');if(cancelled)return;gl.setWorkerUrl(workerUrl);MarkerConstructor=gl.Marker;
     const instance=new gl.Map({container,style:style(),center:camera.center,zoom:camera.zoom,attributionControl:false});m=instance;
     instance.addControl(new gl.NavigationControl({showCompass:false}),'top-right');
+    let lastBoundsKey='';
     const publish=()=>{
      const b=instance.getBounds(),center=instance.getCenter();camera={center:[center.lng,center.lat],zoom:instance.getZoom()};
      const wrap=(x:number)=>((x+180)%360+360)%360-180;
      const world=b.getEast()-b.getWest()>=360;
-     onBounds?.({west:world?-180:wrap(b.getWest()),east:world?180:wrap(b.getEast()),south:Math.max(-85.051128,b.getSouth()),north:Math.min(85.051128,b.getNorth())});
+     const next={west:world?-180:wrap(b.getWest()),east:world?180:wrap(b.getEast()),south:Math.max(-85.051128,b.getSouth()),north:Math.min(85.051128,b.getNorth())};
+     const key=[next.west,next.east,next.south,next.north].map(value=>Math.round(value*1e6)).join(',');
+     if(key!==lastBoundsKey){lastBoundsKey=key;onBounds?.(next);}
     };
     instance.on('moveend',publish);instance.on('style.load',()=>{
      const boxStroke=document.documentElement.dataset.theme==='light'?'#50426C':'#8271A0';
@@ -46,7 +49,13 @@
     for(const layer of ['box-clusters','box-points']){instance.on('mouseenter',layer,()=>instance.getCanvas().style.cursor='pointer');instance.on('mouseleave',layer,()=>instance.getCanvas().style.cursor='');}
     instance.on('error',event=>{if(event.error?.message?.includes('Failed to fetch')&&!instance.isStyleLoaded())error='Le fond de carte ne peut pas être chargé. La vue tableau reste disponible.';});
     observer=new MutationObserver(()=>{ready=false;instance.setStyle(style());});observer.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
-    resizeObserver=new ResizeObserver(()=>{instance.resize();publish();});resizeObserver.observe(container);
+    let lastWidth=0,lastHeight=0;
+    resizeObserver=new ResizeObserver(()=>{
+     const rect=container.getBoundingClientRect(),width=Math.round(rect.width),height=Math.round(rect.height);
+     if(width===lastWidth&&height===lastHeight)return;
+     lastWidth=width;lastHeight=height;
+     instance.resize();publish();
+    });resizeObserver.observe(container);
     map=instance;publish();
    }catch{if(!cancelled)error='La carte est indisponible. Utilisez la vue tableau.';}
   })();

@@ -102,3 +102,34 @@ LocationPicker accepts a click, a draggable/keyboard-accessible marker or explic
 Selected boxes live independently of the viewport result set. A separate peach pin stays visible during requests and outside clustering. Repeated selection triggers framing again. Camera offset uses the actual results-panel rectangle and resets map padding, avoiding accumulated offsets. Mobile replaces the list with the selected detail card until it is closed. The detail card includes address, postcode, commune and department, plus recenter and Google Maps actions.
 
 Google Maps links follow the universal search URL format using encoded GPS coordinates: https://developers.google.com/maps/documentation/urls/get-started .
+
+
+## Composants du kit (src/lib/components/ui)
+
+Le kit donne une seule famille de contrôles : mêmes hauteurs, mêmes rayons, même anneau de focus, mêmes états (chargement, vide, erreur, désactivé), dans les deux thèmes. Aucune nouvelle couleur : les composants n’utilisent que les tokens ci-dessous. Les composants sont livrés avec des captures clair/sombre à 320, 375, 768, 1024 et 1440 px et sont vérifiés au clavier ; ils ne remplacent pas encore les usages dans les pages (les lots de la vague 2 les adoptent).
+
+| Token | Valeur | Usage |
+| --- | --- | --- |
+| `--control-h-md` | 40 px | Hauteur des boutons, selects et combobox sur ordinateur. |
+| `--control-h-lg` | 44 px | Taille « lg » et taille de tous les contrôles interactifs sous 700 px. |
+| `--control-radius` | 8 px | Rayon des contrôles. |
+| `--focus-ring` | `2px solid var(--accent)` | Anneau de focus, décalé de 2 px, sur tous les contrôles. |
+| `--panel-radius` / `--popover-shadow` | 12 px / ombre douce | Menus flottants, dialog, sheet, toast. |
+
+Règles communes : cibles tactiles ≥ 44 px sur mobile et ≥ 40 px sur ordinateur (les liens dans le texte restent exclus) ; sous 700 px les boutons md passent à 44 px et les champs passent en 16 px pour éviter le zoom automatique ; transitions de couleur de 160 ms, coupées par `prefers-reduced-motion` ; portails avec `collisionPadding: 12` pour que Select et Combobox restent dans l’écran à 320 px.
+
+- **Button** — variantes `primary` (action), `secondary` (surface + bordure), `ghost` (transparent), `danger` (négatif) ; tailles `md` 40 px et `lg` 44 px ; mode icône carré via `iconOnly` (ou `IconButton`). Rendu `<button>` ou `<a href>`. Désactivé : opacité 50 %, curseur `not-allowed`.
+- **IconButton** — bouton carré avec libellé accessible obligatoire (`aria-label`), mêmes variantes et tailles.
+- **Field** — libellé (13 px), aide et erreur (12 px) avec espacement fixe de 8 px et `id` partagé ; l’erreur est annoncée (`role="alert"`) et marque le contrôle `aria-invalid`.
+- **TextInput** — champ 44 px, fond `--field`, bordure `--field-border`, rayon 8 px ; état invalide en `--negative`.
+- **Select** — généralisation de PageSizeSelect sur Bits UI : portail, clavier complet (Entrée ouvre, flèches naviguent, Échap ferme), coche sur l’élément choisi, `collisionPadding`. Tailles md/lg.
+- **Combobox** — recherche dans une longue liste (communes), filtrage insensible aux accents et à la casse, état « Aucun résultat », flèches + Entrée + Échap, portail borné à l’écran.
+- **Segmented** — choix exclusifs courts en `role="radiogroup"` : Tab atteint le groupe, les flèches déplacent et choisissent, Accueil/Fin sautent aux extrémités. Conteneur 12 px de rayon, éléments 8 px.
+- **Dialog** — coquille commune : en-tête (titre 24 px Manrope + fermer), corps défilant, pied collant ; rayon 16 px, largeur 560 px ; plein écran sous 700 px ; focus piégé, fermeture par Échap et clic extérieur (désactivables).
+- **Sheet** — panneau bas mobile : plein écran en largeur, 85 svh max, rayon supérieur 16 px, poignée, corps défilant, pied collant avec safe-area.
+- **Chip** — filtre actif retirable, 40 px (44 sous 700 px), libellé accessible « Retirer le filtre : … ».
+- **Toast** — confirmation non bloquante via `toast(message, {action, duration})` de `toast.svelte.ts` et le conteneur `Toast.svelte` ; `role="status"`, action facultative (ex. Annuler), disparition automatique après 5 s par défaut.
+- **BookCover** sera fourni par le lot L4.
+
+`npm run check` reste à zéro erreur sur le kit ; les deux avertissements existants (AppHeader, BoxBooks) appartiennent aux lots L6 et L8 qui les traiteront.
+

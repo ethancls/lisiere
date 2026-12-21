@@ -6,6 +6,7 @@ export type BookCandidate = {
  isbn: string | null;
  genre: string | null;
  workKey?: string | null;
+ coverId?: number | null;
 };
 
 export const bookLookupSource = 'Open Library (Internet Archive, CC0) et Bibliothèque nationale de France (Licence Ouverte 2.0)';
