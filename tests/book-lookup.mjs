@@ -104,12 +104,19 @@ test('title suggestions keep title, author and year and drop entries without a t
 
 test('a suggestion carries the first ISBN-13 so its edition can be fetched',async () => {
  const provider = openLibraryProvider(async url => {
-  assert.equal(url.searchParams.get('fields'), 'key,title,author_name,first_publish_year,isbn');
+  assert.equal(url.searchParams.get('fields'), 'key,title,author_name,first_publish_year,isbn,cover_i');
   return json({docs: [{title: 'Cinquante nuances plus claires', author_name: ['E. L. James'], first_publish_year: 2013, isbn: ['2298065446', '9782298065442']}]});
  });
  const [suggestion] = await provider.searchTitle('cinquante nuances plus claires');
  assert.equal(suggestion.isbn, '9782298065442');
  assert.equal(suggestion.author, 'E. L. James');
+});
+
+test('a suggestion exposes the Open Library cover id when there is one', async () => {
+ const provider = openLibraryProvider(async () => json({docs: [{title: 'Avec', cover_i: 8231856}, {title: 'Sans'}]}));
+ const [withCover, without] = await provider.searchTitle('avec');
+ assert.equal(withCover.coverId, 8231856);
+ assert.equal('coverId' in without, false);
 });
 
 test('provider failures are reported as unavailable, never as an empty result',async () => {
