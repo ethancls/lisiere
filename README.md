@@ -66,7 +66,7 @@ Le système visuel est documenté dans `docs/design-system.md`, avec les retouch
 
 ### Chemins
 
-Chaque onglet est une route : `/carte` (carte et filtres), `/boites`, `/livres`, `/favoris` (compte), `/informations`. Les pages de compte et d’authentification : `/parametres` (compte), `/connexion`, `/inscription`, `/mot-de-passe-oublie`, `/nouveau-mot-de-passe`, `/deconnexion` (POST uniquement). `/` redirige (307) vers `/carte`. Aucun ancien chemin à une page n'est conservé : tout chemin inconnu répond 404 (SvelteKit), même sans session.
+Chaque onglet est une route : `/carte` (carte et filtres), `/boites`, `/livres`, `/favoris` (compte), `/informations`. Les pages de compte et d’authentification : `/parametres` (compte), `/connexion`, `/inscription`, `/mot-de-passe-oublie`, `/nouveau-mot-de-passe`, `/deconnexion` (POST uniquement). `/` redirige (307) vers `/carte`. Aucun ancien chemin à une page n'est conservé : tout chemin de page inconnu redirige (307) vers `/carte`, avec ou sans session. Les routes `/api/**` inconnues répondent 404 en JSON, les fichiers et ressources `/_app/**` absents répondent 404.
 
 L’onglet actif vient de l’URL (`aria-current="page"`), la navigation principale est constituée de liens. Tout lien vers une page d’authentification porte `?retour=<chemin>` ; la valeur n’est acceptée que si elle commence par `/` (sans `//` ni `/\`) et vise un chemin de l’application, sinon `/carte`. Les pages `/favoris` et `/parametres` redirigent (303) vers `/connexion?retour=…` sans session ; connecté, `/connexion` et `/inscription` redirigent vers `retour`.
 
