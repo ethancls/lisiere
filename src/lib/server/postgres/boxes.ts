@@ -1,10 +1,11 @@
 import {and,asc,desc,eq,ilike,isNotNull,or,sql,type SQL} from 'drizzle-orm';
 import {postgres} from './index';import {boites,communes,departments} from './schema';
 import type {Bounds,BoxFilters,BoxPage} from '#lib/types/boxes.ts';
-export interface BoxQuery {mode:'map'|'table';search:string;page:number;pageSize:number;sort:'name'|'city'|'address';ascending:boolean;bounds?:Bounds;filters:BoxFilters}
+export interface BoxQuery {mode:'map'|'table';search:string;page:number;pageSize:number;sort:'name'|'city'|'address';ascending:boolean;bounds?:Bounds;filters:BoxFilters;id?:number}
 const containsPattern=(text:string)=>'%'+text.replace(/[\\%_]/g,'\\$&')+'%';
 export async function queryBoxes(query:BoxQuery):Promise<BoxPage>{
  const clauses:SQL[]=[];
+ if(query.id!==undefined)clauses.push(eq(boites.id,query.id));
  if(query.mode==='map')clauses.push(isNotNull(boites.geom));
  if(query.search){const pattern=containsPattern(query.search);clauses.push(or(ilike(boites.refSource,pattern),ilike(boites.address,pattern),ilike(communes.name,pattern),ilike(communes.postalCode,pattern))!);}
  const {commune,department,street,books,title,genre,nearby}=query.filters;

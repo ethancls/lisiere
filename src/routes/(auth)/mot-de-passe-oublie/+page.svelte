@@ -1,11 +1,11 @@
 <script lang="ts">
  import { enhance } from '$app/forms'; import ArrowLeft from 'phosphor-svelte/lib/ArrowLeftIcon';
 import MailCheck from 'phosphor-svelte/lib/EnvelopeSimpleIcon';
- import AuthShell from '#lib/components/AuthShell.svelte';
+ import { page } from '$app/state'; import { safeReturn } from '#lib/return-path.ts';
  let {form}=$props(); let pending=$state(false);
+ const retour=$derived('?retour='+encodeURIComponent(safeReturn(page.url.searchParams.get('retour'))));
 </script>
 <svelte:head><title>CLAP | Mot de passe oublié</title></svelte:head>
-<AuthShell>
  <span class="eyebrow">Votre compte</span>
  {#if form?.sent}
   <div class="auth-state-icon"><MailCheck size={28}/></div><h2>Vérifiez vos e-mails</h2>
@@ -19,5 +19,4 @@ import MailCheck from 'phosphor-svelte/lib/EnvelopeSimpleIcon';
    <button class="primary full" disabled={pending}>{pending?'Envoi…':'Recevoir le lien'}</button>
   </form>
  {/if}
- <a class="auth-back" href="/login"><ArrowLeft size={15}/> Retour à la connexion</a>
-</AuthShell>
+ <a class="auth-back" href={'/connexion'+retour}><ArrowLeft size={15}/> Retour à la connexion</a>

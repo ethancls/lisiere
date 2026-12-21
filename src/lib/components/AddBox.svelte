@@ -1,6 +1,5 @@
 <script lang="ts">
  import {Dialog,Portal} from '@skeletonlabs/skeleton-svelte';
- import {enhance} from '$app/forms';
  import {untrack} from 'svelte';
  import {parseCoordinates} from '#lib/types/coordinates.ts';
  import LocationPicker from './LocationPicker.svelte';
@@ -47,16 +46,17 @@
   <Dialog.Positioner class="box-positioner">
    <Dialog.Content class="card box-dialog">
     <div class="box-dialog-heading"><div><Dialog.Title class="box-title">Ajouter une boîte</Dialog.Title><Dialog.Description class="box-description">Placez le repère et indiquez l’adresse.</Dialog.Description></div><Dialog.CloseTrigger class="btn icon" disabled={pending} aria-label="Fermer le formulaire"><X size={18}/></Dialog.CloseTrigger></div>
-    <form method="POST" action="?/add" use:enhance={()=>{
+    <form method="POST" onsubmit={async event=>{
+     event.preventDefault();
+     if(pending)return;
      pending=true;error='';
-     return async({result,update})=>{
-      try{
-       if(result.type==='success'||result.type==='failure'||result.type==='redirect')await update({reset:false,invalidateAll:result.type==='success'});
-       if(result.type==='success'&&result.data?.box){const box=result.data.box as Box;open=false;reset();onSaved?.(box);}
-       else if(result.type==='failure')error=String(result.data?.error??'Vérifiez les informations du formulaire.');
-       else if(result.type==='error')error='La boîte n’a pas pu être enregistrée. Réessayez.';
-      }catch{error='L’enregistrement n’a pas abouti. Vérifiez votre connexion et réessayez.';}finally{pending=false;}
-     };
+     try{
+      const form=event.currentTarget as HTMLFormElement,values=Object.fromEntries(new FormData(form));
+      const response=await fetch('/api/boxes',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(values)});
+      const result=await response.json().catch(()=>null);
+      if(response.ok&&result?.box){open=false;reset();onSaved?.(result.box as Box);}
+      else error=String(result?.error??'Vérifiez les informations du formulaire.');
+     }catch{error='L’enregistrement n’a pas abouti. Vérifiez votre connexion et réessayez.';}finally{pending=false;}
     }}>
      <div class="box-form-body">
       <div class="box-fields">

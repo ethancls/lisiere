@@ -10,7 +10,7 @@ export const actions: Actions = {
   const headers=new Headers(request.headers);headers.set('content-type','application/json');headers.delete('content-length');
   const response=await auth.handler(new Request(`${ORIGIN}/api/auth/request-password-reset`,{
    method:'POST',headers,
-   body:JSON.stringify({email,redirectTo:`${ORIGIN}/reset-password`})
+   body:JSON.stringify({email,redirectTo:`${ORIGIN}/nouveau-mot-de-passe`})
   ,}));
   if(response.status===429) return fail(429,{error:'Trop de demandes. Réessayez dans quelques minutes.'});
   if(!response.ok) {

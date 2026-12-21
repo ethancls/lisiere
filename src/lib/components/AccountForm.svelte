@@ -1,14 +1,14 @@
 <script lang="ts">
  import { enhance } from '$app/forms';
  import { page } from '$app/state';
+ import { safeReturn } from '#lib/return-path.ts';
  import Check from 'phosphor-svelte/lib/CheckIcon';
 import X from 'phosphor-svelte/lib/XIcon';
 import Eye from 'phosphor-svelte/lib/EyeIcon';
 import EyeOff from 'phosphor-svelte/lib/EyeSlashIcon';
 import ArrowUpRight from 'phosphor-svelte/lib/ArrowUpRightIcon';
- import AuthShell from '#lib/components/AuthShell.svelte';
- let { form } = $props();
- let signup = $state(page.url.searchParams.get('mode') === 'signup');
+ let { form, signup = false }: { form?: {message?:string}|null; signup?: boolean } = $props();
+ const retour = $derived('?retour=' + encodeURIComponent(safeReturn(page.url.searchParams.get('retour'))));
  let pending = $state(false);
  let password = $state('');
  let confirmation = $state('');
@@ -16,23 +16,17 @@ import ArrowUpRight from 'phosphor-svelte/lib/ArrowUpRightIcon';
  let confirmVisible = $state(false);
  const validLength = $derived(password.length >= 8 && password.length <= 128);
  const matches = $derived(confirmation.length > 0 && confirmation === password);
- function changeMode(value: boolean) {
-  signup = value; form = null; password = ''; confirmation = ''; visible = false; confirmVisible = false;
- }
 </script>
-<svelte:head><title>CLAP | {signup ? 'Inscription' : 'Connexion'}</title></svelte:head>
-<AuthShell>
   <h2>{signup ? 'Rejoins l’histoire.' : 'Heureux de te revoir.'}</h2>
   <p class="muted">{signup ? 'Un compte pour explorer et contribuer.' : 'Tes prochaines découvertes sont tout près.'}</p>
-  <div class="switch" aria-label="Accès au compte">
-   <button type="button" class:active={!signup} aria-pressed={!signup} onclick={()=>changeMode(false)}>Connexion</button>
-   <button type="button" class:active={signup} aria-pressed={signup} onclick={()=>changeMode(true)}>Créer un compte</button>
+  <div class="switch" role="group" aria-label="Accès au compte">
+   <a href={'/connexion'+retour} class:active={!signup} aria-current={!signup?'page':undefined}>Connexion</a>
+   <a href={'/inscription'+retour} class:active={signup} aria-current={signup?'page':undefined}>Créer un compte</a>
   </div>
   <form method="POST" use:enhance={()=>{
    pending=true;
    return async({result,update})=>{await update({reset:result.type==='success'});pending=false;};
   }}>
-   <input type="hidden" name="mode" value={signup?'signup':'login'}/>
    {#if signup}<label for="name">Pseudo<input id="name" name="name" required maxlength="50" autocomplete="username" placeholder="Votre pseudo"/></label>{/if}
    <label for="email">Adresse e-mail<input id="email" type="email" name="email" required autocomplete="email" placeholder="nom@exemple.fr"/></label>
    <label for="password">Mot de passe</label>
@@ -54,9 +48,13 @@ import ArrowUpRight from 'phosphor-svelte/lib/ArrowUpRightIcon';
    {#if form?.message}<p class="error" role="alert">{form.message}</p>{/if}
    <button class="primary full" disabled={pending||(signup&&(!validLength||!matches))}>{pending?'Chargement…':signup?'Créer mon compte':'Se connecter'}</button>
   </form>
-  <a href="/forgot-password" class="forgot-password"><span class="forgot-label">Mot de passe oublié ?</span><span class="forgot-arrow"><ArrowUpRight size={15}/></span></a>
-</AuthShell>
+  <a href={'/mot-de-passe-oublie'+retour} class="forgot-password"><span class="forgot-label">Mot de passe oublié ?</span><span class="forgot-arrow"><ArrowUpRight size={15}/></span></a>
 <style>
+ .switch a{flex:1;display:flex;align-items:center;justify-content:center;min-height:44px;padding:10px 12px;border-radius:8px;color:var(--text-secondary);font-size:13px;text-decoration:none;text-align:center}
+ .switch a:hover{color:var(--text)}
+ .switch a.active{background:var(--surface-raised);color:var(--text)}
+ :global(:root[data-theme=light]) .switch a.active{color:var(--accent)}
+ .switch a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
  .password-field{position:relative}.password-field input{padding-right:48px;margin-top:0}
  .password-toggle{position:absolute;right:5px;top:50%;transform:translateY(-50%);width:38px;height:38px;display:grid;place-items:center;color:var(--muted);border-radius:6px}
  .password-toggle:hover{color:var(--text)}

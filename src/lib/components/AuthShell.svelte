@@ -2,19 +2,23 @@
  import type { Snippet } from 'svelte';
  import ThemeToggle from './ThemeToggle.svelte';
  import Logo from './Logo.svelte';
+ import ArrowLeft from 'phosphor-svelte/lib/ArrowLeftIcon';
+ import { page } from '$app/state';
+ import { safeReturn } from '#lib/return-path.ts';
  let { children }: { children: Snippet } = $props();
+ const back = $derived(safeReturn(page.url.searchParams.get('retour')));
 </script>
 <div class="auth-shell">
  <ThemeToggle/>
  <section class="auth-story">
-  <Logo/>
+  <a class="story-logo" href={back} aria-label="CLAP, retour à l’application"><Logo/></a>
   <div class="story-copy">
    <h1>Les belles histoires commencent <em>au coin de la rue.</em></h1>
    <p>Trouvez une boîte à livres, déposez un coup de cœur. Et laissez les histoires voyager.</p>
   </div>
   <img class="story-art" src="/clap-bibliotheque.webp" alt="" width="720" height="1672"/>
  </section>
- <main class="auth-form"><div class="auth-card">{@render children()}</div></main>
+ <main class="auth-form"><a class="back-to-app" href={back}><ArrowLeft size={16}/>Revenir à CLAP</a><div class="auth-card">{@render children()}</div></main>
 </div>
 
 <style>
@@ -92,11 +96,34 @@
   width: min(36%, 320px);
   height: auto;
  }
+ .story-logo {
+  justify-self: start;
+  width: fit-content;
+  border-radius: 8px;
+  text-decoration: none;
+ }
  .auth-form {
+  position: relative;
   display: grid;
   place-items: center;
   padding: 80px clamp(24px, 5vw, 88px) 48px;
  }
+ .back-to-app {
+  position: absolute;
+  top: 20px;
+  left: clamp(16px, 4vw, 80px);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 8px;
+  color: var(--text-secondary);
+  font-size: 13px;
+  text-decoration: none;
+ }
+ .back-to-app:hover { color: var(--accent); }
+ .back-to-app:focus-visible, .story-logo:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
  .auth-card {
   width: min(100%, 400px);
  }
@@ -143,7 +170,14 @@
   }
   .auth-form {
    place-items: start center;
-   padding: 28px 24px 40px;
+   grid-template-columns: minmax(0, 400px);
+   justify-content: center;
+   padding: 12px 24px 40px;
+  }
+  .back-to-app {
+   position: static;
+   justify-self: start;
+   margin: 0 -12px 8px;
   }
  }
 </style>

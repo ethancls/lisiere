@@ -42,7 +42,7 @@ Le panneau narratif occupe environ 55 % de la largeur sur ordinateur. Le titre b
 
 Sur mobile, le panneau devient un bandeau compact : le logo et le titre restent visibles, avec un recadrage sur le haut de la bibliothèque. Les champs conservent leur taille de texte de 16 px pour éviter le zoom automatique. Le bouton de thème conserve sa cible de 44 px et son contour de focus.
 
-Tab titles follow `CLAP | Page name`, including the client-side signup mode.
+Tab titles follow `CLAP | Page name`. Connexion and inscription are two pages that share the auth shell and cross-link each other.
 
 ## Homepage
 
@@ -68,7 +68,7 @@ AppHeader is shared by the map and settings. Fixed control sizes and a 164px add
 
 UserAvatar uses Skeleton Avatar, a monogram from first/last names or the username, and a deterministic colour derived from the user ID. No third-party avatar request.
 
-/settings includes profile, email and password forms using Skeleton styled elements. The current password is required for email and password changes. Email changes require Resend confirmation before updating the address; already verified addresses also require approval from the old address. Other sessions are revoked on password change.
+/parametres includes profile, email and password forms using Skeleton styled elements. The current password is required for email and password changes. Email changes require Resend confirmation before updating the address; already verified addresses also require approval from the old address. Other sessions are revoked on password change.
 
 The explorer counter shows the number of rendered places against the full database total. The API returns totalAll independently of viewport, search and pagination.
 
