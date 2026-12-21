@@ -62,7 +62,7 @@
   urlSearch=params.toString();
  }
  onMount(()=>{
-  mounted=true;if(matchMedia('(max-width:700px)').matches&&!explorer.selectedBox)snap='peek';
+  mounted=true;if(matchMedia('(max-width:700px)').matches&&!explorer.selectedBox&&!new URLSearchParams(urlSearch).get('boite'))snap='peek';
   if(view==='map')explorer.filters={...filtersFromUrl(new URLSearchParams(urlSearch)),nearby:explorer.filters.nearby};
  });
  $effect(()=>{

@@ -15,7 +15,7 @@
  const labels:Record<Snap,string>={peek:'Agrandir la liste',half:'Afficher la liste en plein',full:'Réduire la liste'};
 </script>
 
-<section class="map-results" class:has-selection={!!detail} class:compact={compactFilters} data-snap={snap} aria-label="Résultats" bind:this={element}>
+<section class="map-results" class:has-selection={!!selectedId} class:compact={compactFilters} data-snap={snap} aria-label="Résultats" bind:this={element}>
  <button type="button" class="grab" aria-label={labels[snap]} onclick={()=>snap=next[snap]}><span aria-hidden="true"></span></button>
  <div class="results-heading">
   <h2>{filtered?'Boîtes filtrées':'Dans cette zone'}</h2>
