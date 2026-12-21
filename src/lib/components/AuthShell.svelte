@@ -3,6 +3,7 @@
  import ThemeToggle from './ThemeToggle.svelte';
  import Logo from './Logo.svelte';
  import ArrowLeft from 'phosphor-svelte/lib/ArrowLeftIcon';
+ import { Button } from '#lib/components/ui';
  import { page } from '$app/state';
  import { safeReturn } from '#lib/return-path.ts';
  let { children }: { children: Snippet } = $props();
@@ -18,7 +19,7 @@
   </div>
   <img class="story-art" src="/clap-bibliotheque.webp" alt="" width="720" height="1672"/>
  </section>
- <main class="auth-form"><a class="back-to-app" href={back}><ArrowLeft size={16}/>Revenir à CLAP</a><div class="auth-card">{@render children()}</div></main>
+ <main class="auth-form"><div class="back-to-app"><Button href={back} variant="ghost"><ArrowLeft/>Revenir à CLAP</Button></div><div class="auth-card">{@render children()}</div></main>
 </div>
 
 <style>
@@ -110,20 +111,10 @@
  }
  .back-to-app {
   position: absolute;
-  top: 20px;
-  left: clamp(16px, 4vw, 80px);
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 0 12px;
-  border-radius: 8px;
-  color: var(--text-secondary);
-  font-size: 13px;
-  text-decoration: none;
+  top: 26px;
+  left: clamp(12px, 4vw, 76px);
  }
- .back-to-app:hover { color: var(--accent); }
- .back-to-app:focus-visible, .story-logo:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+ .story-logo:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
  .auth-card {
   width: min(100%, 400px);
  }
@@ -131,18 +122,26 @@
   font-size: clamp(28px, 3vw, 40px);
   line-height: 1.12;
  }
+ .auth-card :global(.auth-back) {
+  min-height: var(--control-h-md);
+  padding: 0 12px;
+ }
+ .auth-card :global(a.forgot-password) {
+  min-height: var(--control-h-md);
+ }
  .auth-card :global(.switch) {
   margin-block: 24px;
  }
- .auth-card :global(.switch button.active) {
-  color: var(--text);
-  font-weight: 700;
- }
- .auth-card :global(.primary:disabled) {
+ .auth-card :global(.kit-button[data-variant=primary]:disabled) {
+  opacity: 1;
+  background: var(--surface-raised);
   color: var(--text-secondary);
-  transition: none;
+  cursor: not-allowed;
  }
  @media (max-width: 700px) {
+  .auth-card :global(.auth-back), .auth-card :global(a.forgot-password) {
+   min-height: var(--control-h-lg);
+  }
   .auth-shell {
    grid-template-columns: minmax(0, 1fr);
    grid-template-rows: auto 1fr;
@@ -177,7 +176,7 @@
   .back-to-app {
    position: static;
    justify-self: start;
-   margin: 0 -12px 8px;
+   margin: 0 0 8px -16px;
   }
  }
 </style>
