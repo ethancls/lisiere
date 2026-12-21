@@ -33,7 +33,8 @@ export async function listFavoriteBoxes(pool: Pool, userId: number, page: number
   `SELECT count(*)::int AS total FROM bdd_clap.favoris WHERE id_uti = $1 AND type = 'boite'`, [userId]);
  const {rows} = await pool.query<FavoriteBox>(`
   SELECT b.id_boite AS id, b.ref_source AS "reference", b.adresse AS address, c.nom_officiel AS commune,
-   c.code_postal AS "postalCode", f.cree_le AS "addedAt"
+   c.code_postal AS "postalCode", f.cree_le AS "addedAt",
+   (SELECT count(*)::int FROM bdd_clap.livre_position lp WHERE lp.id_boite = b.id_boite) AS "bookCount"
   FROM bdd_clap.favoris f
   JOIN bdd_clap.boites b ON b.id_boite::text = f.cible
   JOIN bdd_clap.communes c ON c.id_commune = b.id_commune
@@ -50,7 +51,10 @@ export async function listFavoriteBooks(pool: Pool, userId: number, page: number
  const {rows} = await pool.query<FavoriteBook>(`
   SELECT f.cible AS reference, f.titre AS title, f.auteur AS author, f.cree_le AS "addedAt",
    b.id_boite AS "boxId", b.ref_source AS "boxReference", b.adresse AS "boxAddress",
-   c.nom_officiel AS commune, c.code_postal AS "postalCode"
+   c.nom_officiel AS commune, c.code_postal AS "postalCode", (SELECT count(DISTINCT lp.id_boite)::int FROM bdd_clap.ouvrages o
+    JOIN bdd_clap.exemplaires e ON e.id_ouvrage = o.id_ouvrage
+    JOIN bdd_clap.livre_position lp ON lp.id_exemplaire = e.id_exemplaire
+    WHERE o.ref_livre = f.cible AND lp.id_boite IS NOT NULL) AS "boxCount"
   FROM bdd_clap.favoris f
   LEFT JOIN LATERAL (
    SELECT lp.id_boite FROM bdd_clap.ouvrages o
@@ -89,6 +93,16 @@ export async function listNotifications(pool: Pool, userId: number, page: number
 
 export async function markAllNotificationsRead(pool: Pool, userId: number) {
  await pool.query('UPDATE bdd_clap.notifications SET lu = true WHERE id_uti = $1 AND NOT lu', [userId]);
+}
+
+export async function markNotificationsRead(pool: Pool, userId: number, ids: number[]) {
+ await pool.query('UPDATE bdd_clap.notifications SET lu = true WHERE id_uti = $1 AND id_notification = ANY($2::integer[]) AND NOT lu', [userId, ids]);
+ return unreadNotificationCount(pool, userId);
+}
+
+export async function unreadNotificationCount(pool: Pool, userId: number) {
+ const {rows: [row]} = await pool.query<{unread: number}>('SELECT count(*)::int AS unread FROM bdd_clap.notifications WHERE id_uti = $1 AND NOT lu', [userId]);
+ return row.unread;
 }
 
 export async function notifyFavoriteDeposit(client: PoolClient, deposit: {exemplaireId: number; boxId: number; depositorId: number; reference: string | null}) {

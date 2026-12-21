@@ -14,6 +14,7 @@ export interface FavoriteBox {
  commune: string;
  postalCode: string;
  addedAt: string;
+ bookCount: number;
 }
 
 export interface FavoriteBook {
@@ -26,6 +27,7 @@ export interface FavoriteBook {
  boxAddress: string | null;
  commune: string | null;
  postalCode: string | null;
+ boxCount: number;
 }
 
 export interface AppNotification {

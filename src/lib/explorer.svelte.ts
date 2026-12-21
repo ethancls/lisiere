@@ -8,6 +8,7 @@ class Explorer{
  unread=$state<number|null>(null);
  context=$state<string|null>(null);
  refresh=$state(0);
+ added=$state<string|null>(null);
  remember(path:string,search:string){this.queries[path]=search;}
  href(path:string){return path+(this.queries[path]??'');}
  cache(box:Box){this.boxes[box.id.replace(/^pg:/,'')]=box;}
