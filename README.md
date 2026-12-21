@@ -41,7 +41,7 @@ L'inscription demande un pseudo, limité à 50 caractères. Le hook serveur prot
 
 ## Mot de passe oublié
 
-`/forgot-password` envoie un lien Resend depuis `noreply@mail.ethancls.com`. `/reset-password` vérifie la confirmation et les règles du nouveau mot de passe. Les jetons expirent après 30 minutes, sont à usage unique et révoquent les sessions après modification. Les endpoints sont limités en fréquence. Les erreurs de transport ne sont plus présentées comme un envoi réussi.
+`/mot-de-passe-oublie` envoie un lien Resend depuis `noreply@mail.ethancls.com`. `/nouveau-mot-de-passe` vérifie la confirmation et les règles du nouveau mot de passe. Les jetons expirent après 30 minutes, sont à usage unique et révoquent les sessions après modification. Les endpoints sont limités en fréquence. Les erreurs de transport ne sont plus présentées comme un envoi réussi.
 
 Définissez `ORIGIN=http://localhost:5173` en local et `ORIGIN=https://clap.ethancls.com` lors du déploiement sur le nouveau domaine. Utilisez l’origine publique exacte (schéma et hôte, sans chemin) : l’adaptateur Node et Better Auth l’utilisent pour les requêtes, et les liens de confirmation et de réinitialisation la reprennent. Les sessions et préférences enregistrées sur l’ancien domaine ne sont pas transférées par le navigateur.
 
@@ -64,11 +64,19 @@ Les déclarations Drizzle sont dans `src/lib/server/postgres/schema.ts`. Toute �
 
 Le système visuel est documenté dans `docs/design-system.md`, avec les retouches guidées par [unslop, Damir Sokolovsky](https://github.com/heydamir/unslop) (CC BY 4.0). Thèmes clair/sombre, logo aux quatre livres fourni par Marine, carte bord à bord et tableau triable.
 
+### Chemins
+
+Chaque onglet est une route : `/carte` (carte et filtres), `/boites`, `/livres`, `/favoris` (compte), `/informations`. Les pages de compte et d’authentification : `/parametres` (compte), `/connexion`, `/inscription`, `/mot-de-passe-oublie`, `/nouveau-mot-de-passe`, `/deconnexion` (POST uniquement). `/` redirige (307) vers `/carte`. Aucun ancien chemin à une page n'est conservé : tout chemin inconnu répond 404 (SvelteKit), même sans session.
+
+L’onglet actif vient de l’URL (`aria-current="page"`), la navigation principale est constituée de liens. Tout lien vers une page d’authentification porte `?retour=<chemin>` ; la valeur n’est acceptée que si elle commence par `/` (sans `//` ni `/\`) et vise un chemin de l’application, sinon `/carte`. Les pages `/favoris` et `/parametres` redirigent (303) vers `/connexion?retour=…` sans session ; connecté, `/connexion` et `/inscription` redirigent vers `retour`.
+
+`/carte` accepte `boite`, `commune`, `departement`, `rue`, `livres`, `titre` et `genre` dans l’URL, mis à jour en `replaceState` pendant la saisie. La position « Autour de moi » reste en mémoire et n’entre jamais dans l’URL. La caméra, les filtres et la sélection survivent aux allers-retours entre les pages.
+
 L’onglet « Qui sommes nous » affiche le contenu de `src/lib/content/about.ts` (blocs typés : titres, paragraphes, notes, sources, galerie) ; les photos sont dans `static/about/` et doivent porter un texte alternatif.
 
 ## Chargement progressif
 
-La page serveur renvoie uniquement le profil connecté. Les boîtes viennent de `/api/boxes` : `mode=table` (pagination, tri et recherche serveur) ou `mode=map`. Sans filtres, la carte utilise ses bornes (`west`, `east`, `south`, `north`) et l’index GiST existant sur `geom` pour les vues locales. Le compte et les résultats partagent un snapshot PostgreSQL en lecture seule. Les paramètres sont validés et les appels exigent une session.
+Le layout `(app)` renvoie uniquement le profil connecté et le nombre de notifications non lues. Les boîtes viennent de `/api/boxes` : `mode=table` (pagination, tri et recherche serveur) ou `mode=map`. Sans filtres, la carte utilise ses bornes (`west`, `east`, `south`, `north`) et l’index GiST existant sur `geom` pour les vues locales. Le compte et les résultats partagent un snapshot PostgreSQL en lecture seule. Les paramètres sont validés ; les lectures de boîtes, communes et livres sont ouvertes aux visiteurs, les écritures exigent une session.
 
 Les filtres de la carte se cumulent : commune, département, présence de livres, titre et genre. La carte cadre les résultats dans tout le catalogue, y compris hors de la zone initiale. Jusqu’à 1 000 boîtes sont affichées dans la liste et sur la carte ; le nombre total de correspondances reste indiqué. Le titre et le genre sont des fragments de texte (casse ignorée, accents conservés) et doivent correspondre au même exemplaire actuellement rattaché à la boîte par `livre_position`. Réinitialiser rétablit l’exploration par cadrage. Le tableau garde sa recherche de boîtes indépendante.
 
