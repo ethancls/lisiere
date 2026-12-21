@@ -14,7 +14,7 @@
  let result=$state<Suggestion|null>(null),loading=$state(false),lookupFailed=$state(false);
  const valid=$derived(!!address.trim()&&!!result?.commune&&!!position&&!loading);
  function setPosition(value:Coordinates){position=value;latitude=String(value.latitude);longitude=String(value.longitude);}
- function updateCoordinates(){position=parseCoordinates(latitude,longitude);}
+ function updateCoordinates(){position=parseCoordinates(String(latitude??''),String(longitude??''));}
  function reset(){addressEdited=false;address='';reference='';position=null;latitude='';longitude='';error='';}
  $effect(()=>{
   if(!open)return;
