@@ -19,7 +19,7 @@ const signUp = async label => {
  const email = `lisi43-${label.toLowerCase()}-${suffix}@example.test`;
  const res = await fetch(new URL('/api/auth/sign-up/email', base), {
   method: 'POST', headers: {'Content-Type': 'application/json', Origin: base.origin},
-  body: JSON.stringify({name: `LISI43 ${label} ${suffix.slice(0, 8)}`, email, password: `pw-${suffix}`})
+  body: JSON.stringify({name: `LISI43 ${label} ${suffix.slice(0, 8)}`, email, password: suffix})
  });
  assert.equal(res.status, 200, JSON.stringify(await res.clone().json()));
  const {user} = await res.json();
