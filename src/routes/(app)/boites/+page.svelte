@@ -78,7 +78,6 @@
 </script>
 <svelte:head><title>CLAP | Boîtes</title></svelte:head>
 <main class="boxes-page">
- {#if !data.user}<div class="visitor-announce" role="note"><p><strong>Mode visiteur.</strong> Vous consultez la carte et les boîtes à livres. Créez un compte ou connectez-vous pour ajouter une boîte.</p><div class="visitor-announce-actions"><a href="/connexion">Se connecter</a><a class="visitor-announce-cta" href="/inscription">Créer un compte</a></div></div>{/if}
  <div class="toolbar"><div class="context"><h1>Boîtes à livres</h1><span>{#if loadError&&result.items.length===0}Résultats indisponibles{:else if loading&&result.items.length===0}Chargement…{:else}{number.format(result.total)} boîte{result.total>1?'s':''}{#if q} correspondante{result.total>1?'s':''}{/if}{/if}</span></div><nav class="view-control" aria-label="Navigation principale">{#each tabs as tab}<a href={explorer.href(tab.path)} aria-current={tab.path==='/boites'?'page':undefined} class:chosen={tab.path==='/boites'}>{tab.label}</a>{/each}</nav></div>
  <div class="content">
   <div class="controls" role="search">
@@ -107,7 +106,6 @@
  .pagination{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 24px;border-top:1px solid var(--border);font-size:12px;color:var(--text-secondary);font-variant-numeric:tabular-nums}
  .page-size,.page-nav{display:flex;align-items:center;gap:12px}.page-range{white-space:nowrap}.page-nav>span{min-width:48px;text-align:center}
  .page-nav button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 12px;border:1px solid var(--border);border-radius:var(--control-radius);background:transparent;font:inherit;font-size:12px;color:var(--text-secondary);cursor:pointer}.page-nav button:hover:not(:disabled) :global(svg){color:var(--accent)}.page-nav button:disabled{cursor:default;opacity:.4}.page-nav button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
- .visitor-announce{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px 16px;flex-shrink:0;padding:10px 24px;background:var(--accent);color:var(--on-accent);font-size:13px;line-height:20px;text-align:center}.visitor-announce p{margin:0}.visitor-announce-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.visitor-announce a{display:inline-flex;align-items:center;justify-content:center;height:32px;padding:0 14px;border:1px solid currentColor;border-radius:8px;font-size:13px;font-weight:500;text-decoration:none;white-space:nowrap;color:inherit}.visitor-announce a:hover{opacity:.8}.visitor-announce a:focus-visible{outline:2px solid var(--on-accent);outline-offset:2px}.visitor-announce .visitor-announce-cta{background:var(--on-accent);border-color:var(--on-accent);color:var(--accent)}
  :root[data-theme=light] .toolbar,:root[data-theme=light] .boxes-page :global(.app-header){background:#f6ead4}
  @media(max-width:1000px){.toolbar{padding-left:16px;padding-right:16px}}
  @media(max-width:767px){.sort-select{display:block;flex-shrink:0}.sort-select :global(.kit-select-trigger){min-width:0;width:100%}}
@@ -116,7 +114,6 @@
   .view-control a{padding:8px 10px}
   .controls{flex-direction:column;align-items:stretch;padding:12px}.search-field{max-width:none}.sort-select :global(.kit-select-trigger){width:100%}
   .pagination{flex-wrap:wrap;padding:12px;gap:12px}.page-nav{width:100%;justify-content:space-between}.page-nav button{min-height:44px;flex:1;max-width:140px}.page-range{margin-left:auto}
-  .visitor-announce{padding:8px 12px;font-size:12px}.visitor-announce a{height:30px;padding:0 10px;font-size:12px}
  }
  @media(max-width:380px){.view-control{width:100%;gap:8px}.view-control a{min-width:0;flex:1 1 0;white-space:normal;padding:8px 4px}.toolbar{gap:12px}}
 </style>
