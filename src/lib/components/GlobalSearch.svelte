@@ -1,6 +1,7 @@
 <script lang="ts">
  import {onMount,tick} from 'svelte';
  import {goto} from '$app/navigation';
+ import {page} from '$app/state';
  import MagnifyingGlass from 'phosphor-svelte/lib/MagnifyingGlassIcon';
  import X from 'phosphor-svelte/lib/XIcon';
  import MapPin from 'phosphor-svelte/lib/MapPinIcon';
@@ -9,24 +10,31 @@
  import ArrowRight from 'phosphor-svelte/lib/ArrowRightIcon';
  import {minSearchLength,maxSearchLength,type SearchResults} from '#lib/types/search.ts';
 
- type Option={key:string;group:'boxes'|'communes'|'books'|'all';title:string;detail:string;href:string};
- const labels={boxes:'Boîtes',communes:'Communes',books:'Livres',all:''} as const;
+ type Option={key:string;group:'here'|'boxes'|'communes'|'books'|'all';title:string;detail:string;href:string};
+ const labels={boxes:'Boîtes',communes:'Communes',books:'Livres',here:'',all:''} as const;
  const uid=$props.id();
  let query=$state(''),results=$state<SearchResults|null>(null),status=$state<'idle'|'loading'|'ready'|'error'>('idle');
  let open=$state(false),active=$state(0),compact=$state(false),panel=$state(false),retry=$state(0);
  let input=$state<HTMLInputElement>(),trigger=$state<HTMLButtonElement>();
  const term=$derived(query.trim()),valid=$derived([...term].length>=minSearchLength);
+ function pageLink(path:'/boites'|'/livres',group:'here'|'all'):Option{
+  const params=new URLSearchParams(page.url.pathname===path?page.url.search:'');
+  params.set('q',term);
+  return {key:path,group,title:`Voir ${path==='/boites'?'toutes les boîtes':'tous les livres'} pour « ${term} »`,detail:'',href:path+'?'+params};
+ }
  const options=$derived.by<Option[]>(()=>{
-  if(!results||!valid)return [];
-  const list:Option[]=[
-   ...results.boxes.map(b=>({key:'b'+b.id,group:'boxes' as const,title:b.name,detail:`${b.address}, ${b.postalCode} ${b.city}`,href:`/carte?boite=${b.id}`})),
-   ...results.communes.map(c=>({key:'c'+c.id,group:'communes' as const,title:c.name,detail:`${c.postalCode}${c.department?' · '+c.department:''} · ${c.boxCount} ${c.boxCount>1?'boîtes':'boîte'}`,href:`/carte?commune=${c.id}`})),
-   ...results.books.map(b=>({key:'l'+b.id,group:'books' as const,title:b.title,detail:`${b.author?b.author+' · ':''}${b.boxName}, ${b.city}`,href:`/carte?boite=${b.boxId}`}))
+  if(!valid)return [];
+  const paths=['/boites','/livres'] as const;
+  return [
+   ...paths.filter(path=>path===page.url.pathname).map(path=>pageLink(path,'here')),
+   ...(results?.boxes??[]).map(b=>({key:'b'+b.id,group:'boxes' as const,title:b.name,detail:`${b.address}, ${b.postalCode} ${b.city}`,href:`/carte?boite=${b.id}`})),
+   ...(results?.communes??[]).map(c=>({key:'c'+c.id,group:'communes' as const,title:c.name,detail:`${c.postalCode}${c.department?' · '+c.department:''} · ${c.boxCount} ${c.boxCount>1?'boîtes':'boîte'}`,href:`/carte?commune=${c.id}`})),
+   ...(results?.books??[]).map(b=>({key:'l'+b.id,group:'books' as const,title:b.title,detail:`${b.author?b.author+' · ':''}${b.boxName}, ${b.city}`,href:`/carte?boite=${b.boxId}`})),
+   ...paths.filter(path=>path!==page.url.pathname).map(path=>pageLink(path,'all'))
   ];
-  if(list.length)list.push({key:'all',group:'all',title:`Voir tous les livres pour « ${term} »`,detail:'',href:'/livres?q='+encodeURIComponent(term)});
-  return list;
  });
- const groups=$derived((['boxes','communes','books','all'] as const).map(id=>({id,items:options.filter(o=>o.group===id)})).filter(g=>g.items.length));
+ const empty=$derived(!options.some(o=>o.group!=='here'&&o.group!=='all'));
+ const groups=$derived((['here','boxes','communes','books','all'] as const).map(id=>({id,items:options.filter(o=>o.group===id)})).filter(g=>g.items.length));
  const showList=$derived(open&&valid&&(!compact||panel));
  const optionId=(index:number)=>`${uid}-option-${index}`;
 
@@ -104,15 +112,15 @@
   {:else if status==='error'}
    <p class="gs-note" role="alert">La recherche est indisponible.</p>
    <button type="button" class="gs-retry" onmousedown={event=>event.preventDefault()} onclick={()=>retry++}>Réessayer</button>
-  {:else if status==='ready'&&!options.length}
-   <p class="gs-note" role="status">Aucun résultat pour « {term} ».</p>
-  {:else}
+  {:else if status==='ready'&&empty}
+   <p class="gs-note" role="status">Aucun résultat direct pour « {term} ».</p>
+  {/if}
    {#each groups as group (group.id)}
-    <div role="group" aria-label={labels[group.id]||'Tous les livres'} class="gs-group">
+    <div role="group" aria-label={labels[group.id]||'Voir toutes les réponses'} class="gs-group">
      {#if labels[group.id]}<div class="gs-heading" aria-hidden="true">{labels[group.id]}</div>{/if}
      {#each group.items as option (option.key)}
       {@const index=options.indexOf(option)}
-      <div id={optionId(index)} role="option" tabindex="-1" aria-selected={index===active} data-href={option.href} class="gs-option" class:active={index===active} class:all={option.group==='all'}
+      <div id={optionId(index)} role="option" tabindex="-1" aria-selected={index===active} data-href={option.href} class="gs-option" class:active={index===active} class:all={option.group==='all'||option.group==='here'}
        onmousedown={event=>event.preventDefault()} onmousemove={()=>active=index} onclick={()=>choose(option)} onkeydown={()=>{}}>
        <span class="gs-icon" aria-hidden="true">{#if option.group==='boxes'}<MapPin size={18}/>{:else if option.group==='communes'}<Buildings size={18}/>{:else if option.group==='books'}<BookOpen size={18}/>{:else}<ArrowRight size={18}/>{/if}</span>
        <span class="gs-text"><span class="gs-title">{option.title}</span>{#if option.detail}<span class="gs-detail">{option.detail}</span>{/if}</span>
@@ -120,8 +128,7 @@
      {/each}
     </div>
    {/each}
-   {#if status==='loading'}<p class="gs-note" role="status">Recherche…</p>{/if}
-  {/if}
+   {#if status==='loading'&&results}<p class="gs-note" role="status">Recherche…</p>{/if}
  </div>
 {/snippet}
 
@@ -145,7 +152,7 @@
  .gs-field{display:flex;align-items:center;gap:4px;min-height:44px;padding:0 6px 0 12px;border:1px solid var(--field-border);border-radius:var(--control-radius);background:var(--field);color:var(--muted)}
  .gs-field:focus-within{outline:2px solid var(--accent);outline-offset:2px;border-color:var(--accent)}
  .gs-field :global(svg){flex:none}
- input{flex:1;align-self:stretch;min-width:0;width:auto;margin:-1px 0;padding:0;border:0;background:none;color:var(--text);font-size:14px;line-height:20px;outline:none;-webkit-appearance:none;appearance:none}
+ input{flex:1;align-self:stretch;min-width:0;width:auto;margin:0;padding:0;border:0;background:none;color:var(--text);font-size:14px;line-height:20px;outline:none;-webkit-appearance:none;appearance:none}
  input::placeholder{color:var(--muted);opacity:1}
  input::-webkit-search-cancel-button{display:none}
  kbd{display:grid;place-items:center;flex:none;width:22px;height:22px;margin-right:8px;border:1px solid var(--border);border-radius:4px;font:inherit;font-size:12px;color:var(--muted)}

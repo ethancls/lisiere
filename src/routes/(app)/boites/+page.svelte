@@ -1,111 +1,120 @@
 <script lang="ts">
- import BoxTable,{type BoxSort} from '#lib/components/BoxTable.svelte';
- import {Select,TextInput} from '#lib/components/ui';
+ import ListPage from '#lib/components/ListPage.svelte';
+ import LoadingSkeleton from '#lib/components/LoadingSkeleton.svelte';
+ import {Button,Chip,Select} from '#lib/components/ui';
  import {explorer} from '#lib/explorer.svelte.ts';
  import {page as route} from '$app/state';
  import {goto} from '$app/navigation';
- import {onDestroy} from 'svelte';
- import CaretLeft from 'phosphor-svelte/lib/CaretLeftIcon';
- import CaretRight from 'phosphor-svelte/lib/CaretRightIcon';
- import MagnifyingGlass from 'phosphor-svelte/lib/MagnifyingGlassIcon';
- import X from 'phosphor-svelte/lib/XIcon';
- import type {BoxPage} from '#lib/types/boxes.ts';
- const sizes=[25,50,100],sortParam:Record<BoxSort,string>={name:'nom',address:'adresse',city:'commune'};
- const sortFromParam=Object.fromEntries(Object.entries(sortParam).map(([key,value])=>[value,key])) as Record<string,BoxSort>;
+ import MapPin from 'phosphor-svelte/lib/MapPinIcon';
+ import {streetOf,type Box,type BoxPage} from '#lib/types/boxes.ts';
+
+ const sorts:Record<string,{label:string;sort:'name'|'city'|'address';direction:'asc'|'desc'}>={
+  'nom:asc':{label:'Nom (A → Z)',sort:'name',direction:'asc'},'nom:desc':{label:'Nom (Z → A)',sort:'name',direction:'desc'},
+  'commune:asc':{label:'Commune (A → Z)',sort:'city',direction:'asc'},'commune:desc':{label:'Commune (Z → A)',sort:'city',direction:'desc'},
+  'adresse:asc':{label:'Adresse (A → Z)',sort:'address',direction:'asc'},'adresse:desc':{label:'Adresse (Z → A)',sort:'address',direction:'desc'}
+ };
+ const sortItems=Object.entries(sorts).map(([value,{label}])=>({value,label}));
  const number=new Intl.NumberFormat('fr-FR');
  const params=$derived(route.url.searchParams);
- const q=$derived((params.get('q')??'').slice(0,120));
- const sort=$derived<BoxSort>(sortFromParam[params.get('tri')??'']??'name');
- const ascending=$derived(params.get('ordre')!=='desc');
- const pageNumber=$derived(Math.max(1,Math.floor(Number(params.get('page')))||1));
- const pageSize=$derived(sizes.includes(Number(params.get('taille')))?Number(params.get('taille')):25);
- const sortItems=[
-  {value:'name:asc',label:'Nom (A → Z)'},{value:'name:desc',label:'Nom (Z → A)'},
-  {value:'city:asc',label:'Commune (A → Z)'},{value:'city:desc',label:'Commune (Z → A)'},
-  {value:'address:asc',label:'Adresse (A → Z)'},{value:'address:desc',label:'Adresse (Z → A)'}
- ];
- const sizeItems=sizes.map(size=>({value:String(size),label:String(size)}));
+ const q=$derived((params.get('q')??'').trim().slice(0,120));
+ const sortValue=$derived.by(()=>{
+  const value=(params.get('tri')??'nom')+':'+(params.get('ordre')==='desc'?'desc':'asc');
+  return value in sorts?value:'nom:asc';
+ });
 
- const initialQ=route.url.searchParams.get('q')?.slice(0,120)??'';
- let draft=$state(initialQ),refresh=$state(0),loading=$state(true),loadError=$state('');
- let result=$state<BoxPage>({items:[],total:0,totalAll:0,page:1,pages:1,pageSize:25,truncated:false});
- let typing:ReturnType<typeof setTimeout>|undefined;
- let lastQ=initialQ;
- $effect(()=>{if(q!==lastQ){lastQ=q;draft=q;}});
- onDestroy(()=>clearTimeout(typing));
+ let items=$state<Box[]>([]),total=$state<number|null>(null),page=$state(0),hasMore=$state(false);
+ let loading=$state(true),loadingMore=$state(false),error=$state(''),moreError=$state(''),retry=$state(0);
 
- function update(changes:Record<string,string|null>){
-  const next=new URLSearchParams(route.url.search);
-  for(const [key,value] of Object.entries(changes)){if(value===null||value==='')next.delete(key);else next.set(key,value);}
-  const search=next.toString();
-  void goto(route.url.pathname+(search?'?'+search:''),{replace:true});
+ async function fetchPage(target:number,signal?:AbortSignal):Promise<BoxPage>{
+  const {sort,direction}=sorts[sortValue];
+  const response=await fetch('/api/boxes?'+new URLSearchParams({mode:'table',q,page:String(target),pageSize:'25',sort,direction}),{signal});
+  if(!response.ok)throw new Error('Les boîtes n’ont pas pu être chargées.');
+  return response.json();
  }
- function onInput(){
-  clearTimeout(typing);
-  typing=setTimeout(()=>{lastQ=draft.trim();update({q:draft.trim()||null,page:null});},250);
- }
- function clear(){clearTimeout(typing);draft='';lastQ='';update({q:null,page:null});}
- function setSort(key:BoxSort,asc?:boolean){
-  const direction=asc??(sort===key?!ascending:true);
-  update({tri:key==='name'?null:sortParam[key],ordre:direction?null:'desc',page:null});
- }
+
  $effect(()=>{explorer.remember('/boites',route.url.search);});
-
  $effect(()=>{
-  const query=q,requested=pageNumber,size=pageSize,key=sort,direction=ascending?'asc':'desc';
-  void refresh;
+  void retry;void q;void sortValue;
   const controller=new AbortController();
-  loading=true;loadError='';
-  void (async()=>{
-   try{
-    const response=await fetch('/api/boxes?'+new URLSearchParams({mode:'table',q:query,page:String(requested),pageSize:String(size),sort:key,direction}),{signal:controller.signal});
-    if(controller.signal.aborted)return;
-    if(!response.ok)throw new Error('Les boîtes n’ont pas pu être chargées.');
-    const next:BoxPage=await response.json();
-    if(controller.signal.aborted)return;
-    if(next.pages>0&&requested>next.pages){update({page:next.pages>1?String(next.pages):null});return;}
-    result=next;
-   }catch(e){if(!controller.signal.aborted)loadError=e instanceof Error?e.message:'Chargement indisponible.';}
-   finally{if(!controller.signal.aborted)loading=false;}
-  })();
+  loading=true;error='';moreError='';
+  fetchPage(1,controller.signal).then(result=>{
+   items=result.items;total=result.total;page=result.page;hasMore=result.page<result.pages;loading=false;
+  }).catch(e=>{
+   if(controller.signal.aborted)return;
+   error=e instanceof Error?e.message:'Chargement indisponible.';total=null;loading=false;
+  });
   return()=>controller.abort();
  });
- const first=$derived((result.page-1)*result.pageSize+1);
- const range=$derived(result.total===0?'0 résultat':`${number.format(first)}–${number.format(Math.min(result.page*result.pageSize,result.total))} sur ${number.format(result.total)}`);
-</script>
-<svelte:head><title>CLAP | Boîtes</title></svelte:head>
-<main class="boxes-page">
- <div class="page-head"><h1>Boîtes</h1><span>{#if loadError&&result.items.length===0}Résultats indisponibles{:else if loading&&result.items.length===0}Chargement…{:else}{number.format(result.total)} boîte{result.total>1?'s':''}{#if q} correspondante{result.total>1?'s':''}{/if}{/if}</span></div>
- <div class="content">
-  <div class="controls" role="search">
-   <div class="search-field"><MagnifyingGlass size={18}/><TextInput type="search" aria-label="Rechercher une boîte" placeholder="Nom, adresse ou commune" maxlength={120} autocomplete="off" bind:value={draft} oninput={onInput}/>{#if draft}<button type="button" class="clear" aria-label="Effacer la recherche" onclick={clear}><X size={16}/></button>{/if}</div>
-   <div class="sort-select"><Select label="Trier par" items={sortItems} value={sort+':'+(ascending?'asc':'desc')} size="lg" onValueChange={value=>{if(value){const [key,dir]=value.split(':');setSort(key as BoxSort,dir==='asc');}}}/></div>
-  </div>
-  <div class="scroll"><BoxTable items={result.items} offset={(result.page-1)*result.pageSize} {loading} error={loadError} query={q} {sort} {ascending} onSort={key=>setSort(key)} onRetry={()=>refresh++}/></div>
-  <div class="pagination">
-   <div class="page-size"><span>Lignes par page</span><Select label="Lignes par page" items={sizeItems} value={String(pageSize)} disabled={loading} onValueChange={value=>{if(value)update({taille:value==='25'?null:value,page:null});}}/></div>
-   <span class="page-range" aria-live="polite">{range}</span>
-   <nav class="page-nav" aria-label="Pagination du tableau"><button type="button" disabled={loading||result.page<=1} onclick={()=>update({page:result.page-1>1?String(result.page-1):null})}><CaretLeft size={16}/><span>Précédent</span></button><span>{number.format(result.page)} / {number.format(result.pages)}</span><button type="button" disabled={loading||result.page>=result.pages} onclick={()=>update({page:String(result.page+1)})}><span>Suivant</span><CaretRight size={16}/></button></nav>
-  </div>
- </div>
-</main>
-<style>
- .boxes-page{flex:1;min-height:420px;display:flex;flex-direction:column;background:var(--page);color:var(--text);overflow:hidden}
- .page-head{display:flex;align-items:baseline;gap:12px;flex-shrink:0;padding:16px 24px 12px}
- .page-head h1{margin:0;font-size:20px;font-weight:500;letter-spacing:-.4px}.page-head span{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
- .content{flex:1;min-height:0;display:flex;flex-direction:column;border-top:1px solid var(--border);background:var(--surface)}
- .controls{display:flex;align-items:center;gap:12px;padding:16px 24px;border-bottom:1px solid var(--border)}
- .search-field{position:relative;flex:1;max-width:480px;min-width:0}.search-field>:global(svg){position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none;z-index:1}.search-field :global(.kit-input){padding-left:40px;padding-right:44px}
- .clear{position:absolute;right:2px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:40px;height:40px;color:var(--muted);background:none;border:0;cursor:pointer;border-radius:var(--control-radius)}.clear:hover{color:var(--accent)}.clear:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
- .sort-select{display:none}
- .scroll{flex:1;min-height:0;overflow:auto}
- .pagination{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 24px;border-top:1px solid var(--border);font-size:12px;color:var(--text-secondary);font-variant-numeric:tabular-nums}
- .page-size,.page-nav{display:flex;align-items:center;gap:12px}.page-range{white-space:nowrap}.page-nav>span{min-width:48px;text-align:center}
- .page-nav button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 12px;border:1px solid var(--border);border-radius:var(--control-radius);background:transparent;font:inherit;font-size:12px;color:var(--text-secondary);cursor:pointer}.page-nav button:hover:not(:disabled) :global(svg){color:var(--accent)}.page-nav button:disabled{cursor:default;opacity:.4}.page-nav button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
- @media(max-width:767px){.sort-select{display:block;flex-shrink:0}.sort-select :global(.kit-select-trigger){min-width:0;width:100%}}
- @media(max-width:700px){
-  .page-head{padding:12px 12px 8px}
-  .controls{flex-direction:column;align-items:stretch;padding:12px}.search-field{max-width:none}.sort-select :global(.kit-select-trigger){width:100%}
-  .pagination{flex-wrap:wrap;padding:12px;gap:12px}.page-nav{width:100%;justify-content:space-between}.page-nav button{min-height:44px;flex:1;max-width:140px}.page-range{margin-left:auto}
+
+ async function loadMore(){
+  const query=q+'|'+sortValue;
+  loadingMore=true;moreError='';
+  try{
+   const result=await fetchPage(page+1);
+   if(query!==q+'|'+sortValue)return;
+   const known=new Set(items.map(box=>box.id));
+   items=[...items,...result.items.filter(box=>!known.has(box.id))];
+   total=result.total;page=result.page;hasMore=result.page<result.pages;
+  }catch(e){moreError=e instanceof Error?e.message:'Chargement indisponible.';}
+  finally{loadingMore=false;}
  }
+
+ function change(changes:Record<string,string|null>){
+  const next=new URLSearchParams(route.url.search);
+  for(const [key,value] of Object.entries(changes)){if(value===null)next.delete(key);else next.set(key,value);}
+  const search=next.toString();
+  void goto(route.url.pathname+(search?'?'+search:''),{replace:true,reset:false});
+ }
+ function sortBy(value:string){
+  const [tri,ordre]=value.split(':');
+  change({tri:tri==='nom'?null:tri,ordre:ordre==='desc'?'desc':null});
+ }
+ const href=(box:Box)=>'/carte?boite='+box.id.replace(/^pg:/,'');
+</script>
+
+<svelte:head><title>CLAP | Boîtes</title></svelte:head>
+<ListPage title="Boîtes" count={total===null?'':`${number.format(total)} ${total>1?'boîtes':'boîte'}`}>
+ <div class="list-toolbar">
+  <div class="sort"><Select label="Trier par" items={sortItems} value={sortValue} size="lg" onValueChange={value=>{if(value)sortBy(value);}}/></div>
+  {#if q}<div class="filter-chips" aria-label="Filtres actifs"><Chip label={`Recherche : ${q}`} onRemove={()=>change({q:null})}/></div>{/if}
+ </div>
+
+ {#if loading}
+  <ul class="tile-grid" aria-hidden="true">{#each Array(8) as _}<li class="tile skeleton"><LoadingSkeleton variant="list" announce={false}/></li>{/each}</ul>
+  <p class="sr-only" role="status">Chargement des boîtes…</p>
+ {:else if error}
+  <div class="list-state" role="alert"><p>{error}</p><Button onclick={()=>retry++}>Réessayer</Button></div>
+ {:else if items.length===0}
+  <div class="list-state">
+   {#if q}<p>Aucune boîte ne correspond à « {q} ».</p><Button onclick={()=>change({q:null})}>Réinitialiser</Button>
+   {:else}<p>Aucune boîte à afficher.</p><Button href="/carte">Voir la carte</Button>{/if}
+  </div>
+ {:else}
+  <ul class="tile-grid" aria-label="Boîtes à livres">
+   {#each items as box (box.id)}
+    <li class="tile">
+     <div class="tile-text">
+      <strong class="tile-title">{box.name}</strong>
+      <span class="tile-line">{streetOf(box)}</span>
+      <span class="tile-meta">{[box.postalCode,box.city].filter(Boolean).join(' ')}</span>
+     </div>
+     <div class="tile-actions"><span class="tile-primary"><Button href={href(box)} aria-label={'Voir sur la carte : '+box.name}><MapPin size={18}/>Voir sur la carte</Button></span></div>
+    </li>
+   {/each}
+  </ul>
+  {#if hasMore}
+   <div class="list-more">
+    <Button size="lg" disabled={loadingMore} onclick={loadMore}>Voir plus</Button>
+    {#if loadingMore}<span role="status">Chargement des boîtes…</span>{/if}
+    {#if moreError}<span role="alert">{moreError}</span>{/if}
+   </div>
+  {/if}
+  <p class="list-count" aria-live="polite">{number.format(items.length)} {items.length===1?'boîte affichée':'boîtes affichées'} sur {number.format(total??0)}</p>
+ {/if}
+</ListPage>
+
+<style>
+ .sort{display:grid;min-width:220px}
+ .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+ @media(max-width:700px){.sort{flex:1 1 100%}}
 </style>

@@ -19,8 +19,8 @@
    {@const Icon=item.icon}
    <a href={href(item)} aria-current={!item.account&&current(item.path)?'page':undefined}>
     <Icon size={place==='bottom'?22:18} aria-hidden="true"/>
-    <span class="label">{place==='bottom'?item.short:item.label}</span>
-    {#if item.badge}<span class="badge" aria-hidden="true">{item.badge>99?'99+':item.badge}</span><span class="sr-only"> ({item.badge} non lues)</span>{/if}
+    <span class="nav-label">{place==='bottom'?item.short:item.label}</span>
+    {#if item.badge}<span class="dot" aria-hidden="true"></span><span class="sr-only"> ({item.badge} {item.badge>1?'notifications non lues':'notification non lue'})</span>{/if}
    </a>
   {/each}
  </nav>
@@ -31,10 +31,11 @@
  .main-nav a:hover{color:var(--accent)}
  .main-nav a[aria-current=page]{color:var(--text)}
  .main-nav a:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;border-radius:8px}
- .badge{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--accent);color:var(--on-accent);font-size:11px;line-height:1;font-variant-numeric:tabular-nums}
+ .dot{position:absolute;width:8px;height:8px;border-radius:50%;background:var(--negative)}
+ .top .dot{top:10px;right:2px}
  .sr-only{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
  .top{gap:8px;min-height:44px;padding:0 24px;border-bottom:1px solid var(--border);flex-shrink:0;overflow-x:auto;scrollbar-width:none}
- .top a{min-width:88px;min-height:44px;padding:0 12px}
+ .top a{min-width:44px;min-height:44px;padding:0 12px}
  .top a[aria-current=page]::after{content:'';position:absolute;left:12px;right:12px;bottom:0;height:2px;background:var(--accent);border-radius:2px}
  .top a :global(svg){display:none}
  .bottom{display:none}
@@ -45,6 +46,6 @@
   .bottom a{flex-direction:column;gap:2px;min-height:56px;padding:0 2px;font-size:11px;line-height:14px}
   .bottom a[aria-current=page]{color:var(--accent)}
   .bottom a[aria-current=page]::before{content:'';position:absolute;top:0;left:25%;right:25%;height:2px;background:var(--accent);border-radius:0 0 2px 2px}
-  .badge{position:absolute;top:4px;left:calc(50% + 4px);min-width:16px;height:16px;font-size:10px;margin:0}
+  .bottom .dot{top:6px;left:calc(50% + 8px)}
  }
 </style>

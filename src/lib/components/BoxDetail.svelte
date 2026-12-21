@@ -23,7 +23,7 @@
 </script>
 
 <article class="result-detail" aria-label={'Fiche : '+box.name}>
- <header><h2>{box.name}</h2><IconButton variant="ghost" aria-label="Fermer la fiche" onclick={onClose}><X/></IconButton></header>
+ <header><div class="title"><p class="eyebrow">Détail de la boîte</p><h2>{box.name}</h2></div><IconButton variant="ghost" aria-label="Fermer la fiche" onclick={onClose}><X/></IconButton></header>
  {#if !compact}
   <div class="detail-body">
    {#if box.description}<p class="description">{box.description}</p>{/if}
@@ -42,9 +42,13 @@
 
 <style>
  .result-detail{display:flex;flex-direction:column;min-height:0;flex:1}
- header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:12px 8px 8px 16px;flex-shrink:0}
- h2{margin:0;padding-top:8px;font-size:15px;font-weight:500;line-height:1.4;letter-spacing:-.1px;overflow-wrap:anywhere}
- .detail-body{flex:1;min-height:0;overflow:auto;padding:0 16px 16px}
+ .result-detail{background:var(--surface-raised);border-top:3px solid var(--accent)}
+ header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:16px 12px 12px 20px;flex-shrink:0}
+ .title{min-width:0}
+ header .eyebrow{margin:0 0 4px;color:var(--accent);font-size:11px;line-height:16px;letter-spacing:1px;text-transform:uppercase}
+ h2{margin:0;font-size:18px;font-weight:600;line-height:1.35;letter-spacing:-.2px;overflow-wrap:anywhere}
+ .detail-body{flex:1;min-height:0;overflow:auto;padding:0 20px 20px}
+ .detail-body :global(.box-books){border:1px solid var(--border);border-radius:var(--panel-radius);background:var(--surface);padding:16px}
  p,address{margin:0 0 8px;font-size:13px;line-height:1.6;color:var(--text-secondary);font-style:normal}
  .detail-address{color:var(--text)}
  .meta{color:var(--muted);font-size:12px}
