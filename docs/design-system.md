@@ -70,6 +70,8 @@ Tailwind v4 et son plugin Vite sont installés sans Preflight. La détection des
 
 ## Account header and settings
 
+Le ruban tient sur deux lignes, sur fond `#f6ead4` en clair : en haut le logo et le nom (à partir de 1024 px), la navigation centrée (à partir de 701 px), le thème et le compte ; en bas la recherche centrée et « Ajouter une boîte » à droite. Sous 701 px, la recherche s’ouvre en panneau et la navigation reste en barre basse. Entre 701 et 759 px, en mode visiteur, la navigation passe sur sa propre ligne.
+
 AppHeader is shared by the map and settings. Fixed control sizes and a 164px add button (40px on mobile) prevent hydration shifts. ThemeToggle uses its inline layout during SSR. Search has one group focus ring. The avatar opens a Skeleton Menu with Settings above Sign out. Buttons change icon colour on hover. The account popup is the exception: Settings uses accent text and a light accent background on hover/focus, while Sign out uses negative text and a light negative background.
 
 UserAvatar uses Skeleton Avatar, a monogram from first/last names or the username, and a deterministic colour derived from the user ID. No third-party avatar request.
@@ -131,6 +133,8 @@ Règles communes : cibles tactiles ≥ 44 px sur mobile et ≥ 40 px sur ordinat
 | --- | --- | --- | --- |
 | Plein | fond et contour marron, texte crème | fond menthe, encre foncée | Créer un compte, Filtres, tri des Boîtes, Ajouter une boîte (connecté), validations de formulaire |
 | Contour | fond transparent, contour, texte et icône marron | surface, contour gris, texte clair | Voir sur la carte, Se connecter (en-tête), Ajouter une boîte (visiteur), boutons secondaires |
+
+Au survol (pointeur réel, `@media (hover:hover)`), les deux styles s’inversent : un bouton contour se remplit en `--action` avec le texte en `--on-action`, un bouton plein devient transparent avec contour et texte en `--action`. La règle vaut pour Button (`primary`, `secondary`), les liens d’en-tête, le tri plein, Segmented, les puces et bascules de filtre et « Me localiser ». Posé sur la carte, le bouton Filtres garde un fond `--page`. Les variantes `ghost` et `danger`, les champs et les pilules du ruban ne changent pas.
 
 Les champs (recherche, saisie, select, combobox) sont en contour, fond transparent en clair. Les couleurs passent par les tokens `--outline-*`, `--card-*`, `--segment-line`, `--chip-line` et `--selected-*` de `src/app.css`. Les messages d’erreur et de réussite gardent leurs couleurs.
 

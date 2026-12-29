@@ -37,8 +37,11 @@
 <style>
  .segmented{display:inline-flex;align-items:center;gap:4px;padding:4px;border:var(--shape-line) solid var(--segment-line);border-radius:var(--shape-radius);background:var(--surface)}
  button{display:inline-flex;align-items:center;justify-content:center;height:32px;padding:0 14px;border:0;border-radius:calc(var(--shape-radius) - 4px);background:transparent;color:var(--text-secondary);font:inherit;font-size:13px;font-weight:500;line-height:20px;white-space:nowrap;cursor:pointer;transition:color 160ms ease,background-color 160ms ease}
- button:hover:not(:disabled):not([data-active]){color:var(--text)}
  button[data-active]{background:var(--selected-bg);color:var(--selected-text)}
+ @media(hover:hover){
+  button:hover:not(:disabled,[data-active]){background:var(--selected-bg);color:var(--selected-text)}
+  button[data-active]:hover:not(:disabled){background:transparent;color:var(--outline-text);box-shadow:inset 0 0 0 var(--shape-line) var(--selected-bg)}
+ }
  button:focus-visible{outline:var(--focus-ring);outline-offset:2px}
  button:disabled{opacity:.5;cursor:not-allowed}
  @media(max-width:700px){button{height:36px}}
