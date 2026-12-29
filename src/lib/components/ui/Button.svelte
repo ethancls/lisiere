@@ -24,16 +24,16 @@
 {/if}
 
 <style>
- .kit-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;border:1px solid transparent;border-radius:var(--control-radius);font:inherit;font-size:13px;font-weight:500;line-height:20px;text-decoration:none;cursor:pointer;box-shadow:none;transition:color 160ms ease,background-color 160ms ease,border-color 160ms ease}
+ .kit-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;border:var(--shape-line) solid transparent;border-radius:var(--shape-radius);font:inherit;font-size:13px;font-weight:500;line-height:20px;text-decoration:none;cursor:pointer;box-shadow:none;transition:color 160ms ease,background-color 160ms ease,border-color 160ms ease}
  .kit-button[data-size='md']{height:var(--control-h-md);padding:0 16px}
  .kit-button[data-size='lg']{height:var(--control-h-lg);padding:0 20px}
  .kit-button[data-icon]{width:var(--control-h-md);padding:0;flex-shrink:0}
  .kit-button[data-icon][data-size='lg']{width:var(--control-h-lg)}
  :global(.kit-button svg){width:18px;height:18px;flex-shrink:0}
- .kit-button[data-variant='primary']{background:var(--action);color:var(--on-action)}
- .kit-button[data-variant='primary']:hover:not(:disabled){background:color-mix(in srgb,var(--action) 90%,var(--on-action))}
- .kit-button[data-variant='secondary']{background:var(--surface);color:var(--text);border-color:var(--field-border)}
- .kit-button[data-variant='secondary']:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+ .kit-button[data-variant='primary']{background:var(--action);color:var(--on-action);border-color:var(--action)}
+ .kit-button[data-variant='primary']:hover:not(:disabled){background:color-mix(in srgb,var(--action) 90%,var(--action-shade))}
+ .kit-button[data-variant='secondary']{background:var(--outline-bg);color:var(--outline-text);border-color:var(--outline-line)}
+ .kit-button[data-variant='secondary']:hover:not(:disabled){background:var(--outline-hover);border-color:var(--accent);color:var(--accent)}
  .kit-button[data-variant='ghost']{background:transparent;color:var(--text-secondary)}
  .kit-button[data-variant='ghost']:hover:not(:disabled){background:var(--surface-raised);color:var(--text)}
  .kit-button[data-variant='danger']{background:var(--negative-surface);color:var(--negative)}

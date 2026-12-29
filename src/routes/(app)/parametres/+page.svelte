@@ -62,7 +62,7 @@
  .actions{display:flex;justify-content:flex-end}
  .settings-page :global(.success){color:var(--positive);background:var(--surface-raised);font-size:13px}
  .settings-page :global(.error){color:var(--negative);background:var(--error-surface);font-size:13px}
- .settings-page :global(.kit-button[data-variant=primary]:disabled){opacity:1;background:var(--surface-raised);color:var(--text-secondary);cursor:not-allowed}
+ .settings-page :global(.kit-button[data-variant=primary]:disabled){opacity:1;border-color:var(--surface-raised);background:var(--surface-raised);color:var(--text-secondary);cursor:not-allowed}
  @media(max-width:800px){.settings-section{grid-template-columns:1fr;gap:24px}.settings-main{padding:16px 24px 56px}}
  @media(max-width:500px){.settings-main{padding:16px 16px 40px}.back{margin-left:-12px}.settings-heading h1{font-size:26px}.settings-grid{grid-template-columns:1fr}.settings-section{padding:20px}.actions :global(.kit-button){width:100%}}
 </style>

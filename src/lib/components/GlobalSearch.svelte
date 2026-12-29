@@ -149,7 +149,7 @@
 <style>
  .gs{position:relative;min-width:0;width:100%}
  .gs-inline{position:relative;width:100%;max-width:480px}
- .gs-field{display:flex;align-items:center;gap:4px;min-height:44px;padding:0 6px 0 12px;border:1px solid var(--field-border);border-radius:var(--control-radius);background:var(--field);color:var(--muted)}
+ .gs-field{display:flex;align-items:center;gap:4px;min-height:44px;padding:0 6px 0 12px;border:var(--shape-line) solid var(--field-border);border-radius:var(--shape-radius);background:var(--field);color:var(--muted)}
  .gs-field:focus-within{outline:2px solid var(--accent);outline-offset:2px;border-color:var(--accent)}
  .gs-field :global(svg){flex:none}
  input{flex:1;align-self:stretch;min-width:0;width:auto;margin:0;padding:0;border:0;background:none;color:var(--text);font-size:14px;line-height:20px;outline:none;-webkit-appearance:none;appearance:none}

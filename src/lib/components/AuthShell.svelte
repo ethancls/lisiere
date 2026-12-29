@@ -38,7 +38,7 @@
  :global(:root[data-theme=light]) .auth-shell {
   --story-paper: #f4e8db;
   --story-light: #f9f1e7;
-  --story-ink: #283461;
+  --story-ink: var(--accent);
   --story-wash: #c5dfeb;
  }
  .auth-story {
@@ -134,6 +134,7 @@
  }
  .auth-card :global(.kit-button[data-variant=primary]:disabled) {
   opacity: 1;
+  border-color: var(--surface-raised);
   background: var(--surface-raised);
   color: var(--text-secondary);
   cursor: not-allowed;

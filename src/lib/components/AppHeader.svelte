@@ -53,11 +53,11 @@
  .header-search :global(.gs-clear){width:var(--control-h-md);height:var(--control-h-md)}
  .header-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
  .header-add{display:flex}
- .hbtn,.header-add :global(.primary){display:inline-flex;align-items:center;justify-content:center;gap:8px;box-sizing:border-box;height:var(--control-h-md);min-height:var(--control-h-md);padding:0 16px;border:1px solid transparent;border-radius:8px;font-size:13px;font-weight:500;line-height:20px;text-decoration:none;white-space:nowrap;cursor:pointer}
- .hbtn-secondary{background:var(--surface);color:var(--text);border-color:var(--field-border)}
- .hbtn-secondary:hover{border-color:var(--accent);color:var(--accent)}
- .hbtn-primary,.header-add :global(.primary){background:var(--action);color:var(--on-action)}
- .hbtn-primary:hover,.header-add :global(.primary:hover){background:color-mix(in srgb,var(--action) 90%,var(--on-action))}
+ .hbtn,.header-add :global(.primary){display:inline-flex;align-items:center;justify-content:center;gap:8px;box-sizing:border-box;height:var(--control-h-md);min-height:var(--control-h-md);padding:0 16px;border:var(--shape-line) solid transparent;border-radius:var(--shape-radius);font-size:13px;font-weight:500;line-height:20px;text-decoration:none;white-space:nowrap;cursor:pointer}
+ .hbtn-secondary{background:var(--outline-bg);color:var(--outline-text);border-color:var(--outline-line)}
+ .hbtn-secondary:hover{background:var(--outline-hover);border-color:var(--accent);color:var(--accent)}
+ .hbtn-primary,.header-add :global(.primary){background:var(--action);color:var(--on-action);border-color:var(--action)}
+ .hbtn-primary:hover,.header-add :global(.primary:hover){background:color-mix(in srgb,var(--action) 90%,var(--action-shade))}
  .hbtn :global(svg),.header-add :global(.primary svg){flex-shrink:0}
  .sr-only{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
  .header-actions form{display:flex;margin:0}.header-actions form[hidden]{display:none}

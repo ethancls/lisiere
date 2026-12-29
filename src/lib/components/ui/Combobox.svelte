@@ -45,13 +45,13 @@
 
 <style>
  .combobox{position:relative;display:flex;align-items:center;min-width:0}
- :global(.kit-combobox-input){display:block;width:100%;height:var(--control-h-md);margin:0;padding:0 44px 0 12px;border:1px solid var(--field-border);border-radius:var(--control-radius);background:var(--field);color:var(--text);font:inherit;font-size:13px;line-height:20px;box-shadow:none}
+ :global(.kit-combobox-input){display:block;width:100%;height:var(--control-h-md);margin:0;padding:0 44px 0 12px;border:var(--shape-line) solid var(--field-border);border-radius:var(--shape-radius);background:var(--field);color:var(--text);font:inherit;font-size:13px;line-height:20px;box-shadow:none}
  .combobox[data-size='lg'] :global(.kit-combobox-input){height:var(--control-h-lg)}
  :global(.kit-combobox-input::placeholder){color:var(--muted);opacity:1}
  :global(.kit-combobox-input:focus-visible){outline:var(--focus-ring);outline-offset:2px}
  .combobox[data-invalid] :global(.kit-combobox-input){border-color:var(--negative)}
  :global(.kit-combobox-input:disabled){opacity:.5;cursor:not-allowed}
- :global(.kit-combobox-caret){position:absolute;right:0;top:0;display:grid;place-items:center;width:var(--control-h-md);height:var(--control-h-md);padding:0;border:0;border-radius:0 var(--control-radius) var(--control-radius) 0;background:transparent;color:var(--muted);cursor:pointer;transition:color 160ms ease}
+ :global(.kit-combobox-caret){position:absolute;right:0;top:0;display:grid;place-items:center;width:var(--control-h-md);height:var(--control-h-md);padding:0;border:0;border-radius:0 var(--shape-radius) var(--shape-radius) 0;background:transparent;color:var(--muted);cursor:pointer;transition:color 160ms ease}
  .combobox[data-size='lg'] :global(.kit-combobox-caret){width:var(--control-h-lg);height:var(--control-h-lg)}
  :global(.kit-combobox-caret:hover),:global(.kit-combobox-caret[data-state='open']){color:var(--accent)}
  :global(.kit-combobox-caret:focus-visible){outline:var(--focus-ring);outline-offset:2px}

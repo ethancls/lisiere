@@ -15,16 +15,17 @@
   label?: string;
   placeholder?: string;
   size?: 'md'|'lg';
+  variant?: 'field'|'fill';
   disabled?: boolean;
   invalid?: boolean;
   onValueChange?: (value: string|undefined)=>void;
  }
- let {value=$bindable(undefined as string|undefined),items,label='',placeholder='Choisir…',size='md',disabled=false,invalid=false,onValueChange}: Props = $props();
+ let {value=$bindable(undefined as string|undefined),items,label='',placeholder='Choisir…',size='md',variant='field',disabled=false,invalid=false,onValueChange}: Props = $props();
  const selected=$derived(items.find(item=>item.value===value));
 </script>
 
 <BitsSelect.Root type="single" {items} {value} {disabled} allowDeselect={false} onValueChange={next=>onValueChange?.(next)}>
- <BitsSelect.Trigger class="kit-select-trigger" data-size={size} data-invalid={invalid?'true':undefined} aria-label={label||undefined}>
+ <BitsSelect.Trigger class="kit-select-trigger" data-size={size} data-variant={variant} data-invalid={invalid?'true':undefined} aria-label={label||undefined}>
   <span class="kit-select-value" data-placeholder={selected?'false':'true'}>{selected?.label ?? placeholder}</span>
   <CaretDown size={16}/>
  </BitsSelect.Trigger>
@@ -44,11 +45,14 @@
 </BitsSelect.Root>
 
 <style>
- :global(.kit-select-trigger){display:inline-flex;align-items:center;justify-content:space-between;gap:12px;height:var(--control-h-md);min-width:96px;padding:0 12px;border:1px solid var(--field-border);border-radius:var(--control-radius);background:var(--field);color:var(--text);font:inherit;font-size:13px;font-weight:400;line-height:20px;font-variant-numeric:tabular-nums;cursor:pointer;box-shadow:none;transition:color 160ms ease,border-color 160ms ease}
+ :global(.kit-select-trigger){display:inline-flex;align-items:center;justify-content:space-between;gap:12px;height:var(--control-h-md);min-width:96px;padding:0 12px;border:var(--shape-line) solid var(--field-border);border-radius:var(--shape-radius);background:var(--field);color:var(--text);font:inherit;font-size:13px;font-weight:400;line-height:20px;font-variant-numeric:tabular-nums;cursor:pointer;box-shadow:none;transition:color 160ms ease,border-color 160ms ease}
  :global(.kit-select-trigger[data-size='lg']){height:var(--control-h-lg)}
  :global(.kit-select-trigger:hover:not(:disabled)),:global(.kit-select-trigger[data-state='open']){border-color:var(--accent)}
  :global(.kit-select-trigger svg){flex-shrink:0;color:var(--muted);transition:color 160ms ease}
  :global(.kit-select-trigger:hover:not(:disabled) svg),:global(.kit-select-trigger[data-state='open'] svg){color:var(--accent)}
+ :global(.kit-select-trigger[data-variant='fill']){background:var(--action);border-color:var(--action);color:var(--on-action);font-weight:500}
+ :global(.kit-select-trigger[data-variant='fill']:hover:not(:disabled)),:global(.kit-select-trigger[data-variant='fill'][data-state='open']){background:color-mix(in srgb,var(--action) 90%,var(--action-shade));border-color:var(--action)}
+ :global(.kit-select-trigger[data-variant='fill'] svg),:global(.kit-select-trigger[data-variant='fill']:hover:not(:disabled) svg),:global(.kit-select-trigger[data-variant='fill'][data-state='open'] svg){color:var(--on-action)}
  :global(.kit-select-trigger:focus-visible){outline:var(--focus-ring);outline-offset:2px}
  :global(.kit-select-trigger:disabled){opacity:.5;cursor:not-allowed}
  :global(.kit-select-trigger[data-invalid]){border-color:var(--negative)}

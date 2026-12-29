@@ -8,14 +8,19 @@ export async function boxList(url:URL,nearby:Nearby|null){
  const page=Number(p.get('page')??1),pageSize=Number(p.get('pageSize')??25);
  if(!['map','table'].includes(mode)||search.length>120||!['name','city','address'].includes(sort)||!['asc','desc'].includes(direction)||!Number.isSafeInteger(page)||page<1||!Number.isInteger(pageSize)||![25,50,100].includes(pageSize))error(400,'Paramètres de recherche invalides.');
  let bounds,filters=emptyBoxFilters;
+ const id=(key:string)=>{
+  const value=p.get(key);
+  if(value===null)return null;
+  const parsed=Number(value);
+  if(!/^\d+$/.test(value)||parsed<1||parsed>2147483647)error(400,'Filtre géographique invalide.');
+  return parsed;
+ };
+ if(mode==='table'&&p.get('filters')==='1'){
+  const books=p.get('books')??'all';
+  if(books!=='all'&&books!=='with'&&books!=='without')error(400,'Filtres de livres invalides.');
+  filters={...emptyBoxFilters,commune:id('commune'),department:id('department'),books};
+ }
  if(mode==='map'){
-  const id=(key:string)=>{
-   const value=p.get(key);
-   if(value===null)return null;
-   const parsed=Number(value);
-   if(!/^\d+$/.test(value)||parsed<1||parsed>2147483647)error(400,'Filtre géographique invalide.');
-   return parsed;
-  };
   const books=p.get('books')??'all',title=(p.get('title')??'').trim(),genre=(p.get('genre')??'').trim();
   if((books!=='all'&&books!=='with'&&books!=='without')||[...title].length>maxBookTitleLength||[...genre].length>maxBookGenreLength||title.includes('\0')||genre.includes('\0'))error(400,'Filtres de livres invalides.');
   const street=(p.get('street')??'').trim();

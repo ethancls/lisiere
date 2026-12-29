@@ -33,7 +33,8 @@ Phosphor (`phosphor-svelte`, imports directs) fournit les icônes d’interface.
 | Lavande `#B0BAD9` | Emphase du panneau narratif sombre et monogrammes. |
 | Menthe `#9CD9C8` | Accent en mode sombre et monogrammes. |
 | Bleu pâle `#ccd5ed` | Points et groupes de boîtes sur la carte CLAP. |
-| Brun `#8C5637` | Liens, focus et fonds des actions principales en mode clair. |
+| Marron `#94623a` (`--clap-brown`) | Couleur principale du mode clair : textes hors boutons, liens, focus, contours des champs, boutons et cartes, fond des boutons pleins. |
+| Crème `#fffcf8` (`--clap-cream`) | Fond de page en mode clair et texte des boutons pleins. |
 | Pêche `#F2B694` | Repères de sélection et de placement, et monogrammes. |
 | Bleu pâle `#ccd5ed` (`--nav-pill`) | Fond des pilules du ruban de navigation haut, au repos. |
 | Vert `#a8d7ce` (`--nav-pill-active`) | Fond des pilules du ruban au survol et sur la page active. |
@@ -41,7 +42,7 @@ Phosphor (`phosphor-svelte`, imports directs) fournit les icônes d’interface.
 
 Exception demandée par Paul pour le ruban de navigation haut (ordinateur et tablette) : ses trois couleurs sont déclarées comme tokens `--nav-pill*` dans `src/app.css`, identiques dans les deux thèmes. Elles ne servent qu’à ce ruban.
 
-Les actions principales utilisent le couple `--accent` / `--on-accent` : blanc sur brun en clair, encre foncée sur menthe en sombre. Les états d’erreur et de réussite gardent leurs couleurs sémantiques et un indicateur textuel ou une icône.
+Les actions principales utilisent `--action` / `--on-action` : crème sur marron en clair, encre foncée sur menthe en sombre. Les états d’erreur et de réussite gardent leurs couleurs sémantiques et un indicateur textuel ou une icône.
 
 Le panneau narratif occupe environ 55 % de la largeur sur ordinateur. Le titre bleu encre, posé sur un aplat bleu organique inspiré de la présentation, conserve son emphase en Georgia. Le texte occupe sa propre colonne, à côté de l’illustration de Marine ancrée au bord droit. Le WebP transparent conserve les couleurs des livres et laisse apparaître le fond papier chaud en clair ou l’encre lavande en sombre.
 
@@ -111,25 +112,35 @@ Google Maps links follow the universal search URL format using encoded GPS coord
 
 ## Composants du kit (src/lib/components/ui)
 
-Le kit donne une seule famille de contrôles : mêmes hauteurs, mêmes rayons, même anneau de focus, mêmes états (chargement, vide, erreur, désactivé), dans les deux thèmes. Aucune nouvelle couleur : les composants n’utilisent que les tokens ci-dessous (exception : les trois `--nav-pill*` du ruban haut, voir plus haut). Les composants sont livrés avec des captures clair/sombre à 320, 375, 768, 1024 et 1440 px et sont vérifiés au clavier ; ils ne remplacent pas encore les usages dans les pages (les lots de la vague 2 les adoptent).
+Le kit donne une seule famille de contrôles : mêmes hauteurs, mêmes rayons, même anneau de focus, mêmes états (chargement, vide, erreur, désactivé), dans les deux thèmes. Aucune nouvelle couleur hors des deux exceptions demandées par Paul : le marron `#94623a` et les trois `--nav-pill*` du ruban haut. Les composants sont livrés avec des captures clair/sombre à 320, 375, 768, 1024 et 1440 px et sont vérifiés au clavier ; ils ne remplacent pas encore les usages dans les pages (les lots de la vague 2 les adoptent).
 
 | Token | Valeur | Usage |
 | --- | --- | --- |
 | `--control-h-md` | 40 px | Hauteur des boutons, selects et combobox sur ordinateur. |
 | `--control-h-lg` | 44 px | Taille « lg » et taille de tous les contrôles interactifs sous 700 px. |
-| `--control-radius` | 8 px | Rayon des contrôles. |
+| `--control-radius` | 8 px | Rayon des éléments de menu et de liste, et des boutons de fermeture. |
+| `--shape-radius` / `--shape-line` | 14 px / 2 px | Rayon et contour des boutons, champs, selects, puces et cartes. |
 | `--focus-ring` | `2px solid var(--accent)` | Anneau de focus, décalé de 2 px, sur tous les contrôles. |
 | `--panel-radius` / `--popover-shadow` | 12 px / ombre douce | Menus flottants, dialog, sheet, toast. |
 
 Règles communes : cibles tactiles ≥ 44 px sur mobile et ≥ 40 px sur ordinateur (les liens dans le texte restent exclus) ; sous 700 px les boutons md passent à 44 px et les champs passent en 16 px pour éviter le zoom automatique ; transitions de couleur de 160 ms, coupées par `prefers-reduced-motion` ; portails avec `collisionPadding: 12` pour que Select et Combobox restent dans l’écran à 320 px.
 
-- **Button** — variantes `primary` (action), `secondary` (surface + bordure), `ghost` (transparent), `danger` (négatif) ; tailles `md` 40 px et `lg` 44 px ; mode icône carré via `iconOnly` (ou `IconButton`). Rendu `<button>` ou `<a href>`. Désactivé : opacité 50 %, curseur `not-allowed`.
+### Deux styles : plein et contour
+
+| Style | Clair | Sombre (couleurs inchangées) | Exemples |
+| --- | --- | --- | --- |
+| Plein | fond et contour marron, texte crème | fond menthe, encre foncée | Créer un compte, Filtres, tri des Boîtes, Ajouter une boîte (connecté), validations de formulaire |
+| Contour | fond transparent, contour, texte et icône marron | surface, contour gris, texte clair | Voir sur la carte, Se connecter (en-tête), Ajouter une boîte (visiteur), boutons secondaires |
+
+Les champs (recherche, saisie, select, combobox) sont en contour, fond transparent en clair. Les couleurs passent par les tokens `--outline-*`, `--card-*`, `--segment-line`, `--chip-line` et `--selected-*` de `src/app.css`. Les messages d’erreur et de réussite gardent leurs couleurs.
+
+- **Button** — variantes `primary` (plein), `secondary` (contour), `ghost` (transparent), `danger` (négatif) ; tailles `md` 40 px et `lg` 44 px ; mode icône carré via `iconOnly` (ou `IconButton`). Rendu `<button>` ou `<a href>`. Désactivé : opacité 50 %, curseur `not-allowed`.
 - **IconButton** — bouton carré avec libellé accessible obligatoire (`aria-label`), mêmes variantes et tailles.
 - **Field** — libellé (13 px), aide et erreur (12 px) avec espacement fixe de 8 px et `id` partagé ; l’erreur est annoncée (`role="alert"`) et marque le contrôle `aria-invalid`.
-- **TextInput** — champ 44 px, fond `--field`, bordure `--field-border`, rayon 8 px ; état invalide en `--negative`.
+- **TextInput** — champ 44 px, fond `--field`, bordure `--field-border`, rayon `--shape-radius` ; état invalide en `--negative`.
 - **Select** — généralisation de PageSizeSelect sur Bits UI : portail, clavier complet (Entrée ouvre, flèches naviguent, Échap ferme), coche sur l’élément choisi, `collisionPadding`. Tailles md/lg.
 - **Combobox** — recherche dans une longue liste (communes), filtrage insensible aux accents et à la casse, état « Aucun résultat », flèches + Entrée + Échap, portail borné à l’écran.
-- **Segmented** — choix exclusifs courts en `role="radiogroup"` : Tab atteint le groupe, les flèches déplacent et choisissent, Accueil/Fin sautent aux extrémités. Conteneur 12 px de rayon, éléments 8 px.
+- **Segmented** — choix exclusifs courts en `role="radiogroup"` : Tab atteint le groupe, les flèches déplacent et choisissent, Accueil/Fin sautent aux extrémités. Conteneur `--shape-radius`, éléments 10 px.
 - **Dialog** — coquille commune : en-tête (titre 24 px Manrope + fermer), corps défilant, pied collant ; rayon 16 px, largeur 560 px ; plein écran sous 700 px ; focus piégé, fermeture par Échap et clic extérieur (désactivables).
 - **Sheet** — panneau bas mobile : plein écran en largeur, 85 svh max, rayon supérieur 16 px, poignée, corps défilant, pied collant avec safe-area.
 - **Chip** — filtre actif retirable, 40 px (44 sous 700 px), libellé accessible « Retirer le filtre : … ».

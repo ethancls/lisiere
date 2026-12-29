@@ -30,7 +30,7 @@
 <style>
  .password-field{position:relative}
  .password-field :global(.kit-input){padding-right:48px}
- .password-field .password-toggle{position:absolute;top:0;right:0;transform:none;display:grid;place-items:center;width:var(--control-h-lg);height:var(--control-h-lg);padding:0;border:0;border-radius:var(--control-radius);background:transparent;color:var(--muted);box-shadow:none;cursor:pointer}
+ .password-field .password-toggle{position:absolute;top:0;right:0;transform:none;display:grid;place-items:center;width:var(--control-h-lg);height:var(--control-h-lg);padding:0;border:0;border-radius:var(--shape-radius);background:transparent;color:var(--muted);box-shadow:none;cursor:pointer}
  .password-field .password-toggle:hover{color:var(--text);background:transparent}
  .password-field .password-toggle:focus-visible{outline:var(--focus-ring);outline-offset:-2px}
 </style>
