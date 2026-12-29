@@ -278,7 +278,7 @@
  h3{margin:0;font-size:14px;font-weight:500;line-height:20px;color:var(--text)}
  .search{position:relative}
  .search :global(.search-icon){position:absolute;left:12px;top:13px;color:var(--muted);pointer-events:none}
- .search-input{display:block;width:100%;height:var(--control-h-lg);margin:0;padding:0 12px 0 40px;border:1px solid var(--field-border);border-radius:var(--control-radius);background:var(--field);color:var(--text);font:inherit;font-size:14px;line-height:20px;box-shadow:none}
+ .search-input{display:block;width:100%;height:var(--control-h-lg);margin:0;padding:0 12px 0 40px;border:var(--shape-line) solid var(--field-border);border-radius:var(--shape-radius);background:var(--field);color:var(--text);font:inherit;font-size:14px;line-height:20px;box-shadow:none}
  .search-input::placeholder{color:var(--muted);opacity:1}
  .search-input:focus-visible{outline:var(--focus-ring);outline-offset:2px}
  .suggestions{position:absolute;z-index:5;top:calc(100% + 6px);left:0;right:0;margin:0;padding:4px;list-style:none;max-height:min(320px,50svh);overflow-y:auto;overscroll-behavior:contain;background:var(--surface);border:1px solid var(--border);border-radius:var(--panel-radius);box-shadow:var(--popover-shadow)}
@@ -294,7 +294,7 @@
  .identity-fields{display:grid;gap:16px;flex:1;min-width:0}
  .fields{display:grid;grid-template-columns:1fr;gap:16px}
  .select-wrap :global(.kit-select-trigger){width:100%}
- .info{display:block;width:100%;min-height:var(--control-h-lg);margin:0;padding:10px 12px;border:1px solid var(--field-border);border-radius:var(--control-radius);background:var(--field);color:var(--text);font:inherit;font-size:14px;line-height:20px;resize:vertical;box-shadow:none}
+ .info{display:block;width:100%;min-height:var(--control-h-lg);margin:0;padding:10px 12px;border:var(--shape-line) solid var(--field-border);border-radius:var(--shape-radius);background:var(--field);color:var(--text);font:inherit;font-size:14px;line-height:20px;resize:vertical;box-shadow:none}
  .info:focus-visible{outline:var(--focus-ring);outline-offset:2px}
  .source{margin:0;font-size:12px;line-height:1.5;color:var(--muted)}
  .dialog-foot{display:flex;flex-direction:column;gap:12px;width:100%}

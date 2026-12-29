@@ -35,10 +35,10 @@
 </div>
 
 <style>
- .segmented{display:inline-flex;align-items:center;gap:4px;padding:4px;border:1px solid var(--border);border-radius:12px;background:var(--surface)}
- button{display:inline-flex;align-items:center;justify-content:center;height:32px;padding:0 14px;border:0;border-radius:var(--control-radius);background:transparent;color:var(--text-secondary);font:inherit;font-size:13px;font-weight:500;line-height:20px;white-space:nowrap;cursor:pointer;transition:color 160ms ease,background-color 160ms ease}
+ .segmented{display:inline-flex;align-items:center;gap:4px;padding:4px;border:var(--shape-line) solid var(--segment-line);border-radius:var(--shape-radius);background:var(--surface)}
+ button{display:inline-flex;align-items:center;justify-content:center;height:32px;padding:0 14px;border:0;border-radius:calc(var(--shape-radius) - 4px);background:transparent;color:var(--text-secondary);font:inherit;font-size:13px;font-weight:500;line-height:20px;white-space:nowrap;cursor:pointer;transition:color 160ms ease,background-color 160ms ease}
  button:hover:not(:disabled):not([data-active]){color:var(--text)}
- button[data-active]{background:var(--surface-raised);color:var(--text)}
+ button[data-active]{background:var(--selected-bg);color:var(--selected-text)}
  button:focus-visible{outline:var(--focus-ring);outline-offset:2px}
  button:disabled{opacity:.5;cursor:not-allowed}
  @media(max-width:700px){button{height:36px}}

@@ -11,7 +11,7 @@
 <input {...rest} bind:value class="kit-input" data-invalid={invalid?'true':undefined} aria-invalid={invalid?'true':undefined}/>
 
 <style>
- .kit-input{display:block;width:100%;height:var(--control-h-lg);margin:0;padding:0 12px;border:1px solid var(--field-border);border-radius:var(--control-radius);background:var(--field);color:var(--text);font:inherit;font-size:14px;line-height:20px;box-shadow:none}
+ .kit-input{display:block;width:100%;height:var(--control-h-lg);margin:0;padding:0 12px;border:var(--shape-line) solid var(--field-border);border-radius:var(--shape-radius);background:var(--field);color:var(--text);font:inherit;font-size:14px;line-height:20px;box-shadow:none}
  .kit-input::placeholder{color:var(--muted);opacity:1}
  .kit-input:hover:not(:disabled):not(:focus-visible){border-color:color-mix(in srgb,var(--field-border) 70%,var(--accent))}
  .kit-input:focus-visible{outline:var(--focus-ring);outline-offset:2px;border-color:var(--field-border)}
