@@ -53,8 +53,18 @@ Pendant la transition, les formulaires et Better Auth acceptent les deux origine
 
 - `npm run check` : Svelte et TypeScript.
 - `npm run build` : production Node.js.
-- `npm run test:auth` : avec le serveur de développement démarré, teste PostgreSQL, inscription/connexion, réinitialisation, révocation, ajout de boîte, limites des champs, référence unique, coordonnées et rechargement. Crée puis supprime uniquement ses comptes/boîtes temporaires.
+- `npm run test:auth` : avec un serveur de test démarré (voir « Tests d'intégration »), teste PostgreSQL, inscription/connexion, réinitialisation, révocation, ajout de boîte, limites des champs, référence unique, coordonnées et rechargement. Crée puis supprime uniquement ses comptes/boîtes temporaires.
 - `npm run db:migrate` : rejoue les migrations SQL versionnées dans une transaction. Aucun `push` automatique du schéma métier.
+
+### Tests d'intégration
+
+Les tests `tests/*-integration.mjs` envoient des requêtes à un serveur et écrivent en base. Ils n'ont aucune cible par défaut et ne chargent pas `.env` :
+
+- `BASE_URL` : serveur de test sur `127.0.0.1`, par exemple `http://127.0.0.1:5201`. Le port 5173, utilisé par le service de production, est refusé.
+- `POSTGRES_URL` : base `clap_books_test` sur `127.0.0.1`, la même que celle du serveur de test (avec `POSTGRES_CA_FILE` et `POSTGRES_TLS_SERVERNAME`).
+- `ORIGIN` : requis par `test:auth` et `test:settings`, identique à celui du serveur de test. `test:settings` lit aussi `BETTER_AUTH_SECRET`.
+
+Démarrer le serveur avec `node --env-file=CHEMIN_ENV_TEST node_modules/vite/bin/vite.js dev --host 127.0.0.1 --port 5201 --strictPort`, puis lancer par exemple `BASE_URL=http://127.0.0.1:5201 node --env-file=CHEMIN_ENV_TEST tests/books-integration.mjs`. Les scripts `npm run test:*` attendent ces variables dans l'environnement.
 
 Les déclarations Drizzle sont dans `src/lib/server/postgres/schema.ts`. Toute évolution du schéma existant doit passer par une migration SQL relue.
 
@@ -88,7 +98,7 @@ Les communes sont demandées à `/api/communes` uniquement à l’ouverture du f
 
 The header avatar opens a menu with Settings and Sign out. Migration postgres/002_profile.sql adds optional prenom and nom columns. Profile updates and password/email changes use Better Auth. Email changes require confirmation through Resend.
 
-Run npm run test:settings to exercise profile validation, password changes, session revocation and the full email confirmation flow. It uses only delivered@resend.dev for email and removes its temporary account.
+Run npm run test:settings (see « Tests d'intégration » for the required target) to exercise profile validation, password changes, session revocation and the full email confirmation flow. It uses only delivered@resend.dev for email and removes its temporary account.
 
 
 ### Ajout et localisation
@@ -116,4 +126,4 @@ Depuis la fiche d’une boîte, une personne connectée peut déposer un livre e
 
 Chaque dépôt crée un ouvrage et un exemplaire distincts, puis enregistre la position et un mouvement `Depot` associé au compte connecté. Les quatre écritures partagent une transaction. La migration `005_genre_ouvrage.sql` ajoute uniquement la colonne nullable `bdd_clap.ouvrages.genre` (80 caractères), sans modifier les ouvrages existants ; elle doit être appliquée avant de démarrer cette version.
 
-Pour vérifier le dépôt et les filtres sans toucher aux données réelles, créer une base PostgreSQL/PostGIS jetable nommée `clap_books_test` sur `127.0.0.1`. Y charger `tests/books-fixture.sql`, puis exécuter `node --env-file=CHEMIN_ENV_TEST scripts/migrate-postgres.ts` avec une configuration TLS de test pointant vers cette base. Démarrer l’application sur `127.0.0.1` et exécuter `node --env-file=CHEMIN_ENV_TEST tests/books-integration.mjs` et `node --env-file=CHEMIN_ENV_TEST tests/map-filters-integration.mjs` avec le même environnement. La deuxième boîte de la fixture force une erreur au dernier insert pour vérifier le rollback.
+Pour vérifier le dépôt et les filtres sans toucher aux données réelles, créer une base PostgreSQL/PostGIS jetable nommée `clap_books_test` sur `127.0.0.1`. Y charger `tests/books-fixture.sql`, puis exécuter `node --env-file=CHEMIN_ENV_TEST scripts/migrate-postgres.ts` avec une configuration TLS de test pointant vers cette base. Démarrer l’application sur `127.0.0.1`, définir `BASE_URL` (voir « Tests d'intégration ») et exécuter `node --env-file=CHEMIN_ENV_TEST tests/books-integration.mjs` et `node --env-file=CHEMIN_ENV_TEST tests/map-filters-integration.mjs` avec le même environnement. La deuxième boîte de la fixture force une erreur au dernier insert pour vérifier le rollback.

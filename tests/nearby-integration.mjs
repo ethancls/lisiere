@@ -2,11 +2,9 @@ import assert from 'node:assert/strict';
 import {randomInt,randomUUID} from 'node:crypto';
 import pg from 'pg';
 import {postgresConfig} from '../scripts/pg-config.ts';
+import {testTarget} from './target.mjs';
 
-const base=new URL(process.env.ORIGIN);
-const database=new URL(process.env.POSTGRES_URL);
-assert.equal(base.hostname,'127.0.0.1');
-assert.equal(database.pathname,'/clap_books_test');
+const base = testTarget();
 
 const client=new pg.Client(postgresConfig(process.env));
 await client.connect();
@@ -107,15 +105,15 @@ try{
  assert.equal((await fetch(new URL('/api/boxes/nearby?mode=map',base),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(secret)})).status,200);
  const sourceDir=new URL('../src/',import.meta.url);
  const {readFile}=await import('node:fs/promises');
- const files=['lib/components/NearbyFilter.svelte','routes/+page.svelte','lib/server/box-list.ts','routes/api/boxes/nearby/+server.ts','hooks.server.ts'];
+ const files=['lib/components/NearbyFilter.svelte','lib/components/nearby-locate.svelte.ts','routes/(app)/carte/+page.svelte','lib/server/box-list.ts','routes/api/boxes/nearby/+server.ts','hooks.server.ts'];
  for(const file of files){
   const code=await readFile(new URL(file,sourceDir),'utf8');
   assert.doesNotMatch(code,/localStorage|sessionStorage|document\.cookie|indexedDB/,file+' : stockage navigateur');
   assert.doesNotMatch(code,/console\.(log|info|warn|debug)/,file+' : journal applicatif');
   assert.doesNotMatch(code,/gtag|plausible|posthog|sentry|analytics/i,file+' : télémétrie');
  }
- assert.match(await readFile(new URL('lib/components/NearbyFilter.svelte',sourceDir),'utf8'),/getCurrentPosition/);
- const nearbyCode=await readFile(new URL('lib/components/NearbyFilter.svelte',sourceDir),'utf8');
+ const nearbyCode=await readFile(new URL('lib/components/nearby-locate.svelte.ts',sourceDir),'utf8');
+ assert.match(nearbyCode,/getCurrentPosition/);
  assert.doesNotMatch(nearbyCode,/fetch\(/);
  if(process.env.DEV_LOG){
   const log=await readFile(process.env.DEV_LOG,'utf8');
