@@ -19,7 +19,7 @@
  }
 </script>
 <header class="app-header">
- <a href="/carte" aria-label="CLAP, carte" class="header-brand"><Logo/></a>
+ <a href="/carte" aria-label="CLAP, Collectif pour la Lecture Accessible et Partagée, carte" class="header-brand"><Logo/><span class="brand-name" aria-hidden="true"><strong>C</strong>ollectif pour la <strong>L</strong>ecture <strong>A</strong>ccessible et <strong>P</strong>artagée</span></a>
  <div class="header-search"><GlobalSearch/></div>
  <div class="header-actions">
   {#if user}<div class="header-add"><AddBox center={explorer.camera.center} onSaved={saved}/></div>
@@ -39,8 +39,12 @@
 <style>
  .app-header{display:grid;grid-template-columns:auto minmax(240px,480px) auto;justify-content:space-between;align-items:center;gap:24px;flex-shrink:0;padding:12px 24px;box-sizing:border-box;background:var(--page)}
  :root[data-theme=light] .app-header{background:#f6ead4}
- .header-brand{display:flex;align-items:center;justify-content:center;min-width:var(--control-h-md);min-height:var(--control-h-md);border-radius:8px;text-decoration:none}
+ .header-brand{display:flex;align-items:center;justify-content:flex-start;gap:12px;min-width:var(--control-h-md);min-height:var(--control-h-md);border-radius:8px;text-decoration:none}
  .header-brand :global(.brand){width:40px}
+ .brand-name{font-size:15px;line-height:20px;font-weight:400;color:#303870;white-space:nowrap}
+ .brand-name strong{font-weight:700}
+ :root:not([data-theme=light]) .brand-name{color:var(--text)}
+ @media(max-width:1439px){.brand-name{display:none}}
  .header-search{min-width:0}
  .header-search :global(.gs-field){min-height:var(--control-h-md);height:var(--control-h-md)}
  .header-search :global(.gs-clear){width:var(--control-h-md);height:var(--control-h-md)}
