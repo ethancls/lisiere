@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';import {randomUUID,randomInt} from 'node:crypto';import pg from 'pg';import {postgresConfig} from '../scripts/pg-config.ts';
+import {testTarget} from './target.mjs';
+const base=testTarget({origin:true}).origin;
 const c=new pg.Client(postgresConfig(process.env));await c.connect();
-const base=process.env.BASE_URL??'http://localhost:5173';
 const email=`pg-check-${randomUUID()}@example.test`,password=randomUUID(),nextPassword=randomUUID(),token=randomUUID(),reference='test:'+randomUUID();
 const headers={'content-type':'application/json',origin:process.env.ORIGIN,'x-forwarded-for':'192.0.2.'+randomInt(1,254)};
 const post=(path,body)=>fetch(base+'/api/auth/'+path,{method:'POST',headers,body:JSON.stringify(body)});

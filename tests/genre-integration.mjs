@@ -2,12 +2,9 @@ import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
 import pg from 'pg';
 import {postgresConfig} from '../scripts/pg-config.ts';
+import {testTarget} from './target.mjs';
 
-const base = new URL(process.env.ORIGIN);
-const database = new URL(process.env.POSTGRES_URL);
-assert.equal(base.hostname, '127.0.0.1');
-assert.equal(database.hostname, '127.0.0.1');
-assert.equal(database.pathname, '/clap_books_test');
+const base = testTarget();
 
 const client = new pg.Client(postgresConfig(process.env));
 await client.connect();
