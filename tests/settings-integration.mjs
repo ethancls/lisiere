@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';import {randomUUID,randomInt} from 'node:crypto';import pg from 'pg';import {postgresConfig} from '../scripts/pg-config.ts';
+import {testTarget} from './target.mjs';
+const base=testTarget({origin:true}).origin;
 const db=new pg.Client(postgresConfig(process.env));await db.connect();
-const email=`settings-check-${randomUUID()}@example.test`,password=randomUUID(),next=randomUUID();const base=process.env.BASE_URL??'http://localhost:5173',started=Date.now();let userId;
+const email=`settings-check-${randomUUID()}@example.test`,password=randomUUID(),next=randomUUID();const started=Date.now();let userId;
 const jar=new Map();const save=r=>{for(const item of r.headers.getSetCookie()){const part=item.split(';')[0],i=part.indexOf('=');jar.set(part.slice(0,i),part.slice(i+1));}return r;};
 const cookies=()=>[...jar].map(([k,v])=>k+'='+v).join('; ');
 const testIP='192.0.2.'+randomInt(1,254);
