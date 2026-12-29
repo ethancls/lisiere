@@ -47,6 +47,9 @@ p{line-height:1.7}
  --control-h-md:40px;
  --control-h-lg:44px;
  --focus-ring:2px solid var(--accent);
+ --nav-pill:#ccd5ed;
+ --nav-pill-active:#a8d7ce;
+ --nav-pill-text:#303870;
 }
 :root[data-theme=light]{
  color-scheme:only light;

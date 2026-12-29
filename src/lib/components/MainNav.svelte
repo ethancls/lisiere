@@ -34,9 +34,9 @@
  .dot{position:absolute;width:8px;height:8px;border-radius:50%;background:var(--negative)}
  .sr-only{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
  .main-nav.top{justify-content:center;gap:8px;min-height:52px;padding:8px 24px;border-bottom:1px solid var(--border);flex-shrink:0;overflow-x:auto;scrollbar-width:none}
- .main-nav.top a{min-width:44px;min-height:36px;padding:0 16px;border-radius:999px;background:#ccd5ed;color:#303870}
- .main-nav.top a:hover{background:#a8d7ce;color:#303870}
- .main-nav.top a[aria-current=page]{background:#a8d7ce;color:#303870}
+ .main-nav.top a{min-width:44px;min-height:var(--control-h-md);padding:0 16px;border-radius:999px;background:var(--nav-pill);color:var(--nav-pill-text)}
+ .main-nav.top a:hover{background:var(--nav-pill-active);color:var(--nav-pill-text)}
+ .main-nav.top a[aria-current=page]{background:var(--nav-pill-active);color:var(--nav-pill-text)}
  .main-nav.top a:focus-visible{outline-offset:2px;border-radius:999px}
  .main-nav.top .dot{top:4px;right:8px}
  .top a :global(svg){display:none}

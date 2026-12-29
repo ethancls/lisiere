@@ -35,6 +35,11 @@ Phosphor (`phosphor-svelte`, imports directs) fournit les icônes d’interface.
 | Bleu pâle `#ccd5ed` | Points et groupes de boîtes sur la carte CLAP. |
 | Brun `#8C5637` | Liens, focus et fonds des actions principales en mode clair. |
 | Pêche `#F2B694` | Repères de sélection et de placement, et monogrammes. |
+| Bleu pâle `#ccd5ed` (`--nav-pill`) | Fond des pilules du ruban de navigation haut, au repos. |
+| Vert `#a8d7ce` (`--nav-pill-active`) | Fond des pilules du ruban au survol et sur la page active. |
+| Bleu foncé `#303870` (`--nav-pill-text`) | Texte des pilules du ruban, dans les deux thèmes. |
+
+Exception demandée par Paul pour le ruban de navigation haut (ordinateur et tablette) : ses trois couleurs sont déclarées comme tokens `--nav-pill*` dans `src/app.css`, identiques dans les deux thèmes. Elles ne servent qu’à ce ruban.
 
 Les actions principales utilisent le couple `--accent` / `--on-accent` : blanc sur brun en clair, encre foncée sur menthe en sombre. Les états d’erreur et de réussite gardent leurs couleurs sémantiques et un indicateur textuel ou une icône.
 
@@ -106,7 +111,7 @@ Google Maps links follow the universal search URL format using encoded GPS coord
 
 ## Composants du kit (src/lib/components/ui)
 
-Le kit donne une seule famille de contrôles : mêmes hauteurs, mêmes rayons, même anneau de focus, mêmes états (chargement, vide, erreur, désactivé), dans les deux thèmes. Aucune nouvelle couleur : les composants n’utilisent que les tokens ci-dessous. Les composants sont livrés avec des captures clair/sombre à 320, 375, 768, 1024 et 1440 px et sont vérifiés au clavier ; ils ne remplacent pas encore les usages dans les pages (les lots de la vague 2 les adoptent).
+Le kit donne une seule famille de contrôles : mêmes hauteurs, mêmes rayons, même anneau de focus, mêmes états (chargement, vide, erreur, désactivé), dans les deux thèmes. Aucune nouvelle couleur : les composants n’utilisent que les tokens ci-dessous (exception : les trois `--nav-pill*` du ruban haut, voir plus haut). Les composants sont livrés avec des captures clair/sombre à 320, 375, 768, 1024 et 1440 px et sont vérifiés au clavier ; ils ne remplacent pas encore les usages dans les pages (les lots de la vague 2 les adoptent).
 
 | Token | Valeur | Usage |
 | --- | --- | --- |
