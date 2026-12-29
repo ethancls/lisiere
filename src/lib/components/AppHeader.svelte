@@ -44,7 +44,10 @@
  .brand-name{font-size:15px;line-height:20px;font-weight:400;color:#303870;white-space:nowrap}
  .brand-name strong{font-weight:700}
  :root:not([data-theme=light]) .brand-name{color:var(--text)}
- @media(max-width:1439px){.brand-name{display:none}}
+ @media(max-width:1279px){.app-header{grid-template-columns:auto minmax(200px,320px) auto}}
+ @media(max-width:1439px){.brand-name{font-size:12px;line-height:16px;white-space:normal;max-width:160px}}
+ @media(max-width:1099px){.brand-name{font-size:11px;line-height:14px}}
+ @media(max-width:1023px){.brand-name{display:none}}
  .header-search{min-width:0}
  .header-search :global(.gs-field){min-height:var(--control-h-md);height:var(--control-h-md)}
  .header-search :global(.gs-clear){width:var(--control-h-md);height:var(--control-h-md)}
