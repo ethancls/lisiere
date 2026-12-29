@@ -51,8 +51,12 @@
  :global(.kit-select-trigger svg){flex-shrink:0;color:var(--muted);transition:color 160ms ease}
  :global(.kit-select-trigger:hover:not(:disabled) svg),:global(.kit-select-trigger[data-state='open'] svg){color:var(--accent)}
  :global(.kit-select-trigger[data-variant='fill']){background:var(--action);border-color:var(--action);color:var(--on-action);font-weight:500}
- :global(.kit-select-trigger[data-variant='fill']:hover:not(:disabled)),:global(.kit-select-trigger[data-variant='fill'][data-state='open']){background:color-mix(in srgb,var(--action) 90%,var(--action-shade));border-color:var(--action)}
- :global(.kit-select-trigger[data-variant='fill'] svg),:global(.kit-select-trigger[data-variant='fill']:hover:not(:disabled) svg),:global(.kit-select-trigger[data-variant='fill'][data-state='open'] svg){color:var(--on-action)}
+ :global(.kit-select-trigger[data-variant='fill'][data-state='open']){border-color:var(--action)}
+ :global(.kit-select-trigger[data-variant='fill'] svg),:global(.kit-select-trigger[data-variant='fill'][data-state='open'] svg){color:var(--on-action)}
+ @media(hover:hover){
+  :global(.kit-select-trigger[data-variant='fill']:hover:not(:disabled)){background:transparent;color:var(--action);border-color:var(--action)}
+  :global(.kit-select-trigger[data-variant='fill']:hover:not(:disabled) svg){color:var(--action)}
+ }
  :global(.kit-select-trigger:focus-visible){outline:var(--focus-ring);outline-offset:2px}
  :global(.kit-select-trigger:disabled){opacity:.5;cursor:not-allowed}
  :global(.kit-select-trigger[data-invalid]){border-color:var(--negative)}

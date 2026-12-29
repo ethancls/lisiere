@@ -1,7 +1,6 @@
 <script lang="ts">
  import {onMount} from 'svelte';
  import AppHeader from '#lib/components/AppHeader.svelte';
- import MainNav from '#lib/components/MainNav.svelte';
  import {Toast} from '#lib/components/ui';
  import {explorer} from '#lib/explorer.svelte.ts';
  let {data,children}=$props();
@@ -13,7 +12,6 @@
 <div class="shell">
  {#if !data.user}<div class="visitor-announce" role="note"><p><strong>Mode visiteur.</strong> <span class="long">Créez un compte ou connectez-vous pour ajouter une boîte.</span><span class="short">Compte requis pour ajouter une boîte.</span></p></div>{/if}
  <AppHeader user={data.user} unread={data.user?unread:0}/>
- <MainNav signedIn={!!data.user} {unread}/>
  <div class="shell-content">{@render children()}</div>
  <Toast/>
 </div>

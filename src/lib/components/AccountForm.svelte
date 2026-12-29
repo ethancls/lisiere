@@ -38,7 +38,7 @@
   <a href={'/mot-de-passe-oublie'+retour} class="forgot-password"><span class="forgot-label">Mot de passe oublié ?</span><span class="forgot-arrow"><ArrowUpRight size={15}/></span></a>
 <style>
  div.switch{display:block;margin:24px 0;padding:0;border:0;background:none}
- .switch :global(.segmented){display:flex}
+ .switch :global(.segmented){display:flex;background:var(--outline-bg)}
  .switch :global(.segmented button){flex:1;height:var(--control-h-md)}
  @media(max-width:700px){.switch :global(.segmented button){height:var(--control-h-lg)}}
  form{display:grid;gap:20px}

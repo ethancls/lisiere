@@ -39,7 +39,7 @@
  const optionId=(index:number)=>`${uid}-option-${index}`;
 
  onMount(()=>{
-  const media=matchMedia('(max-width:1023px)');
+  const media=matchMedia('(max-width:700px)');
   const sync=()=>{compact=media.matches;if(!compact)panel=false;};
   sync();media.addEventListener('change',sync);
   const shortcut=(event:KeyboardEvent)=>{
@@ -134,7 +134,7 @@
 
 <div class="gs" class:compact role="search" onfocusout={onFocusOut}>
  {#if compact}
-  <button bind:this={trigger} type="button" class="gs-trigger" aria-label="Rechercher partout" aria-haspopup="dialog" aria-expanded={panel} onclick={focusField}><MagnifyingGlass size={20}/></button>
+  <button bind:this={trigger} type="button" class="gs-trigger" aria-haspopup="dialog" aria-expanded={panel} onclick={focusField}><MagnifyingGlass size={18} aria-hidden="true"/><span>Rechercher une boîte, un livre, une commune</span></button>
   {#if panel}
    <div class="gs-panel" role="dialog" aria-modal="true" aria-label="Recherche">
     <div class="gs-bar">{@render field()}<button type="button" class="gs-close" onclick={close}>Fermer</button></div>
@@ -157,7 +157,9 @@
  input::-webkit-search-cancel-button{display:none}
  kbd{display:grid;place-items:center;flex:none;width:22px;height:22px;margin-right:8px;border:1px solid var(--border);border-radius:4px;font:inherit;font-size:12px;color:var(--muted)}
  .gs-clear{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:var(--control-radius);color:var(--muted);cursor:pointer}
- .gs-trigger{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:var(--control-radius);color:var(--text-secondary);cursor:pointer}
+ .gs-trigger{display:flex;align-items:center;gap:8px;width:100%;min-width:0;height:44px;padding:0 12px;border:var(--shape-line) solid var(--field-border);border-radius:var(--shape-radius);background:var(--field);color:var(--muted);text-align:left;cursor:pointer}
+ .gs-trigger :global(svg){flex:none}
+ .gs-trigger span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
  .gs-clear:hover,.gs-trigger:hover{color:var(--accent)}
  .gs-clear:focus-visible,.gs-trigger:focus-visible,.gs-retry:focus-visible,.gs-close:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
  .gs-list{position:absolute;z-index:70;top:calc(100% + 8px);left:0;right:0;max-height:min(420px,70svh);padding:4px;overflow:auto;overscroll-behavior:contain;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:var(--panel-radius);box-shadow:var(--popover-shadow)}
@@ -175,7 +177,7 @@
  .gs-retry{margin:0 12px 8px;min-height:40px;padding:0 16px;border:1px solid var(--border);border-radius:var(--control-radius);color:var(--accent);font-size:13px;font-weight:500}
  .gs-panel{position:fixed;inset:0;z-index:80;display:block;padding:12px;background:var(--page)}
  .gs-bar{display:flex;align-items:center;gap:8px}
- .gs-bar .gs-field{flex:1}
+ .gs-bar .gs-field{flex:1;min-width:0}
  .gs-bar input{font-size:16px}
  .gs-close{min-height:44px;padding:0 8px;color:var(--accent);font-size:14px;font-weight:500}
  .gs-panel .gs-list{position:static;max-height:none;margin-top:12px;height:calc(100svh - 92px);border-radius:var(--panel-radius)}

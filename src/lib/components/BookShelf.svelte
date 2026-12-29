@@ -259,7 +259,7 @@
  .filter-toggles{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
  .toggle{min-height:var(--control-h-md);padding:0 16px;border:var(--shape-line) solid var(--segment-line);border-radius:var(--shape-radius);background:transparent;color:var(--text-secondary);font-size:13px;font-weight:500}
  .toggle[aria-pressed='true']{background:var(--accent-surface);border-color:var(--accent);color:var(--accent)}
- .toggle:hover{color:var(--accent);border-color:var(--accent)}
+ @media(hover:hover){.toggle:hover{background:var(--action);border-color:var(--action);color:var(--on-action)}}
  .reset,.filter-error button{min-height:40px;padding:0 12px;color:var(--accent);text-decoration:underline;font-size:13px}
  .filter-error{margin:0;font-size:12px;color:var(--negative)}
  .book-notice{margin:0 0 12px;font-size:13px;color:var(--positive)}

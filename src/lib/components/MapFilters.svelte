@@ -112,6 +112,10 @@
 <style>
  .filter-trigger{position:absolute;z-index:3;top:10px;right:calc(12px + var(--map-zoom) + 8px)}
  .badge{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:var(--on-action);color:var(--action);font-size:12px;line-height:1;font-variant-numeric:tabular-nums}
+ @media(hover:hover){
+  .filter-trigger:not(.list) :global(.kit-button[data-variant]:hover:not(:disabled)){background:var(--page)}
+  :global(.kit-button:hover:not(:disabled)) .badge{background:var(--action);color:var(--on-action)}
+ }
  .chips{position:absolute;z-index:3;top:calc(10px + var(--map-zoom) + 8px);right:calc(12px + var(--map-zoom) + 8px);display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;max-width:calc(100% - 20px - var(--map-zoom) - 8px - 340px);margin:0;padding:0;list-style:none}
  .chips li{max-width:100%;min-width:0}
  .chips :global(.chip){background:var(--surface);border-color:var(--card-line)}
